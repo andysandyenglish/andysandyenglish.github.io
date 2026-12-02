@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px;borde
 <div id="md"></div>
 <script>
 var EXEC='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
-var P=new URLSearchParams(location.search), TEACH=P.get('t')==='1';
+var P=new URLSearchParams(location.search), TEACH=P.get('t')==='1', CODE=P.get('s')||'';
 var S={q:null,name:'',ans:[],off:0,tick:null,poll:null,sent:false};
 var app=document.getElementById('app');
 function api(fn,args){return fetch(EXEC,{method:'POST',credentials:'omit',body:JSON.stringify({fn:fn,args:args||[]})}).then(function(r){return r.json();}).then(function(j){if(!j||j.err)throw new Error(j&&j.err||'x');return j.res;});}
@@ -58,7 +58,35 @@ function title(q){document.getElementById('ttl').innerHTML=esc(q.name)+(q.lv?'<s
 function modal(h){document.getElementById('md').innerHTML=h?'<div class="modal"><div class="box">'+h+'</div></div>':'';}
 history.pushState(null,'',location.href);window.addEventListener('popstate',function(){history.pushState(null,'',location.href);});
 
-/* ───── 학생 ───── */
+/* ───── 학생: 내 테스트만 (12/2) ─────
+   집: 과제 확인 링크 → test.html?s=코드 → 이름 자동
+   학원 태블릿: test.html → 내공·보카 아이디 → 내 테스트 → 끝나면 다시 아이디 화면 */
+var M=null,BACK=null;
+function mine(){api('quizMine',[CODE]).then(function(r){if(!r){err('과제 확인 링크로 다시 들어와 주세요.');return;}list(r);}).catch(function(){err();});}
+function idHome(){
+  clearInterval(S.poll);clearTimeout(BACK);M=null;S={q:null,name:'',ans:[],off:0,tick:null,poll:null,sent:false};modal();
+  document.getElementById('ttl').textContent='✏️ 앤디 바로잡기';document.getElementById('sub').textContent='';
+  app.innerHTML='<div class="box"><p class="big">내공·보카 아이디를 넣어 주세요</p><input class="tx" id="uid" placeholder="예: andysandy0505" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><p><button class="btn" id="go">내 테스트 보기</button></p><p class="muted" id="em"></p></div>'+
+    '<div class="box muted">🏠 집에서는 과제 확인 링크의 <b>[✏️ 바로잡기 테스트 보기]</b>로 들어와 주세요.</div>';
+  var u=document.getElementById('uid'),g=document.getElementById('go');
+  var f=function(){var v=u.value.trim();if(!v)return;g.disabled=true;document.getElementById('em').textContent='찾는 중… ⏳';
+    api('quizMineById',[v]).then(function(r){g.disabled=false;if(!r||r.err){document.getElementById('em').textContent=r&&r.err||'아이디를 찾지 못했어요.';return;}S.tab=true;list(r);}).catch(function(){g.disabled=false;document.getElementById('em').textContent='연결이 안 됐어요. 다시 눌러 주세요.';});};
+  g.onclick=f;u.onkeydown=function(e){if(e.key==='Enter')f();};
+}
+function list(r){
+  M=r;S.name=r.name;clearInterval(S.poll);
+  document.getElementById('ttl').textContent='✏️ '+r.name+'의 바로잡기 테스트';document.getElementById('sub').textContent='';
+  var T=r.tests||[];
+  if(!T.length){app.innerHTML='<div class="box"><p class="big">지금 볼 테스트가 없어요</p><p class="muted">선생님이 테스트를 열면 여기에 나와요.</p>'+(S.tab?'<button class="btn line" onclick="idHome()">처음으로</button>':'<button class="btn line" onclick="location.reload()">새로고침</button>')+'</div>';return;}
+  var grp=function(t,L){return L.length?'<div class="box"><p class="big">'+t+'</p><div class="grid">'+L.map(function(q){var i=T.indexOf(q);return '<div class="nm'+(q.done?' done':'')+'" data-k="'+i+'">'+esc(q.name.replace(/^독해 바로잡기 · /,''))+'<div class="muted">'+(q.done?'✅ 제출함 · '+q.score+'점':(q.past?'지난 테스트':'아직 안 봄'))+'</div></div>';}).join('')+'</div></div>':'';};
+  var un=function(q){var m=/Unit\s*(\d+)/.exec(q.name);return m?+m[1]:999;},rd=T.filter(function(q){return q.rd;}).sort(function(a,b){return a.name.replace(/Unit.*$/,'')<b.name.replace(/Unit.*$/,'')?-1:a.name.replace(/Unit.*$/,'')>b.name.replace(/Unit.*$/,'')?1:un(a)-un(b);}),td=T.filter(function(q){return !q.rd&&!q.past;}),ps=T.filter(function(q){return !q.rd&&q.past;});
+  app.innerHTML='<div class="box muted">💡 테스트를 본 뒤에는 바로 다음 테스트로 넘어가지 말고, <b>틀린 문제를 먼저 다시 보고</b> 보세요. 점수가 오르는 가장 빠른 방법이에요.</div>'+
+    grp('📝 오늘 수업 테스트',td)+grp('✏️ 독해 바로잡기',rd)+grp('📚 지난 테스트',ps)+(S.tab?'<p><button class="btn line" onclick="idHome()">내가 아니에요 · 처음으로</button></p>':'');
+  [].forEach.call(app.querySelectorAll('.nm'),function(el){el.onclick=function(){var q=T[+el.getAttribute('data-k')];S.q=q;S.sent=false;title(q);document.getElementById('sub').textContent=q.n+'문제 · '+q.min+'분';q.done?result():wait();};});
+  window.scrollTo(0,0);
+}
+
+/* ───── 학생 (예전: 이름 고르기 · 이제 안 씀) ───── */
 function home(){
   api('quizToday').then(function(L){
     if(!L||!L.length){app.innerHTML='<div class="box"><p class="big">오늘 볼 테스트가 없어요</p><p class="muted">선생님께 말해 주세요.</p><button class="btn line" onclick="location.reload()">새로고침</button></div>';return;}
@@ -130,7 +158,9 @@ function show(r){
     h+='<div class="box"><p class="big">전체 문제 <span class="muted" style="font-size:15px">✔ 정답 · ⭕ 맞음 · ❌ 틀림</span></p><p><button class="btn" id="fa">전체 보기</button> <button class="btn line" id="fw">틀린 것만 보기</button></p><div id="al">'+r.all.map(function(x){return '<div class="ar" data-ok="'+(x.ok?1:0)+'" style="padding:10px 8px;border-bottom:1px solid #e5e7eb;font-size:18px;line-height:1.7'+(x.ok?'':';background:#fdecea;border-radius:8px')+'"><b>'+x.no+'번</b> '+(x.ok?'⭕':'❌')+(x.q?'<div style="font-size:16px;color:#333;margin:2px 0 4px">'+esc(x.q).replace(/\n/g,'<br>')+'</div>':' ')+(x.o&&x.o.length?'<div style="font-size:15px;color:#444;margin:0 0 4px 6px;line-height:1.6">'+x.o.map(function(o,j){return (x.tv?'· ':C(j+1)+' ')+esc(o);}).join('<br>')+'</div>':'')+'<div>✔ 정답 <b>'+esc(x.ans)+'</b>'+(x.ok?'':' <span class="fail">· 내 답 '+esc(x.mine)+'</span>')+'</div>'+(x.e?'<div style="font-size:14px;color:#555;line-height:1.5">💡 '+esc(x.e)+'</div>':'')+'</div>';}).join('')+'</div></div>';
   }else if(r.wrong.length){h+=r.open&&r.keys?'<div class="box"><p class="big">정답</p>'+r.keys.map(function(k){return '<div class="key"><b>'+k.no+'번</b> → '+esc(/^\d$/.test(k.ans)?C(+k.ans):k.ans)+'</div>';}).join('')+'</div>':'<div class="box muted">선생님이 정답을 공개하면 여기에 전체 문제와 정답이 나와요.<br>그동안 틀린 문제를 다시 풀어 보세요.</div>';}
   else if(!r.open)h+='<div class="box muted">선생님이 정답을 공개하면 여기에 전체 문제와 정답이 나와요.</div>';
-  h+='<div class="box muted" style="text-align:center">끝났으면 태블릿을 내려놓고 기다려 주세요.</div>';
+  if(r.wrong.length)h+='<div class="box muted">💡 다음 테스트로 바로 넘어가지 말고, 틀린 문제를 먼저 다시 보고 보세요. 점수가 오르는 가장 빠른 방법이에요.</div>';
+  h+=S.tab?'<div class="box" style="text-align:center"><button class="btn" onclick="idHome()">끝 · 다음 사람 (처음으로)</button><p class="muted">5분 뒤에는 저절로 처음 화면으로 돌아가요.</p></div>':(M?'<div class="box" style="text-align:center"><button class="btn line" onclick="list(M)">← 내 테스트 목록</button></div>':'<div class="box muted" style="text-align:center">끝났으면 태블릿을 내려놓고 기다려 주세요.</div>');
+  clearTimeout(BACK);if(S.tab)BACK=setTimeout(idHome,300000);
   app.innerHTML=h;window.scrollTo(0,0);
   var fa=document.getElementById('fa'),fw=document.getElementById('fw');
   if(fa&&fw){var vw=function(only){[].forEach.call(document.querySelectorAll('#al .ar'),function(el){el.style.display=only&&el.getAttribute('data-ok')==='1'?'none':'';});fa.className='btn'+(only?' line':'');fw.className='btn'+(only?'':' line');};fa.onclick=function(){vw(false);};fw.onclick=function(){vw(true);};}
@@ -170,6 +200,6 @@ function tLoad(fn,arg){
 }
 function TR(){try{return localStorage.getItem('qtr')!=='0';}catch(e){return true;}}
 function tq(x){var s=TR()&&x.qt?x.qt:x.q;return esc(s).split('\n').map(function(l){return /^→ /.test(l)?'<span style="color:#1d4ed8;font-size:15px">'+l+'</span>':l;}).join('<br>');}
-TEACH?tHome():home();
+TEACH?tHome():CODE?mine():idHome();
 </script>
 </body></html>
