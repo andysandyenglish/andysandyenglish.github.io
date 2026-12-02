@@ -170,22 +170,37 @@ function show(r){
 /* ───── 선생님 ───── */
 var T={pin:'',id:0,t:null};
 function tHome(){
-  T.pin=(function(){try{return sessionStorage.getItem('qpin')||'';}catch(e){return '';}})();
+  T.pin=(function(){try{return sessionStorage.getItem('qpin')||localStorage.getItem('qpin')||'';}catch(e){return '';}})();
+  // 12/2: 진행 중인 시험은 [종료]를 누를 때까지 기억 → 다시 켜도 바로 그 시험으로
+  var keep=(function(){try{return +localStorage.getItem('qt_open')||0;}catch(e){return 0;}})();
+  if(keep&&T.pin){T.id=keep;tLoad();return;}
   api('quizToday').then(function(L){
     if(!L||!L.length){app.innerHTML='<div class="box"><p class="big">오늘 테스트가 없어요</p><p class="muted">[수업테스트] 탭에 오늘 날짜로 넣어 주세요.</p></div>';return;}
-    app.innerHTML='<div class="box"><p class="big">선생님 화면</p><input class="tx" id="pin" type="password" inputmode="numeric" placeholder="선생님 번호 4자리" value="'+esc(T.pin)+'"><div class="grid" style="margin-top:12px">'+L.map(function(q){return '<div class="nm" data-id="'+q.id+'">'+esc(q.name)+'<div class="muted">'+esc(q.cls)+'</div></div>';}).join('')+'</div></div>';
-    [].forEach.call(app.querySelectorAll('.nm'),function(el){el.onclick=function(){T.pin=document.getElementById('pin').value.trim();try{sessionStorage.setItem('qpin',T.pin);}catch(e){}T.id=+el.getAttribute('data-id');tLoad();};});
+    var td=(function(){var d=new Date(Date.now()+9*3600000);return d.toISOString().slice(0,10);})();
+    var cls=[];L.forEach(function(q){if(cls.indexOf(q.cls)<0)cls.push(q.cls);});
+    var card=function(q){return '<div class="nm" data-id="'+q.id+'">'+(q.sd===td?'🟢 ':'')+esc(q.name)+'<div class="muted">'+esc(q.cls)+(q.sd&&q.sd!==td?' · '+esc(q.sd.slice(5)):'')+'</div></div>';};
+    var todayL=L.filter(function(q){return q.sd===td;});
+    var h='<div class="box"><p class="big">선생님 화면</p><input class="tx" id="pin" type="password" inputmode="numeric" placeholder="선생님 번호 4자리" value="'+esc(T.pin)+'">';
+    if(todayL.length)h+='<p class="big" style="margin-top:14px">🟢 오늘 테스트</p><div class="grid">'+todayL.map(card).join('')+'</div>';
+    h+='<p class="big" style="margin-top:14px">반 고르기</p><div class="grid">'+cls.map(function(c){var n=L.filter(function(q){return q.cls===c;}).length;return '<div class="nm cb" data-c="'+esc(c)+'">'+esc(c)+'<div class="muted">테스트 '+n+'개</div></div>';}).join('')+'</div><div id="cl"></div></div>';
+    app.innerHTML=h;
+    var bind=function(){[].forEach.call(app.querySelectorAll('.nm[data-id]'),function(el){el.onclick=function(){T.pin=document.getElementById('pin').value.trim();try{sessionStorage.setItem('qpin',T.pin);localStorage.setItem('qpin',T.pin);}catch(e){}T.id=+el.getAttribute('data-id');try{localStorage.setItem('qt_open',String(T.id));}catch(e){}tLoad();};});};
+    [].forEach.call(app.querySelectorAll('.cb'),function(el){el.onclick=function(){var c=el.getAttribute('data-c');var my=L.filter(function(q){return q.cls===c;});my.sort(function(a,b){var x=a.sd===td?0:!a.sd?1:2,y=b.sd===td?0:!b.sd?1:2;return x-y;});document.getElementById('cl').innerHTML='<p class="big" style="margin-top:14px">'+esc(c)+'</p><div class="grid">'+my.map(card).join('')+'</div>';bind();};});
+    bind();
   }).catch(function(){err();});
 }
+function tEnd(){clearTimeout(T.t);T.id=0;try{localStorage.removeItem('qt_open');}catch(e){}document.getElementById('ttl').textContent='앤디샌디 수업 테스트';var sb=document.getElementById('sub');if(sb)sb.textContent='';tHome();}
 function tLoad(fn,arg){
+  if(!T.id)return;
   api(fn||'quizTeacher',fn?[T.id,T.pin,arg]:[T.id,T.pin]).then(function(r){
-    if(!r||!r.ok){app.insertAdjacentHTML('afterbegin','<div class="box fail">'+esc(r&&r.msg||'안 됐어요')+'</div>');return;}
+    if(!T.id)return;
+    if(!r||!r.ok){try{localStorage.removeItem('qt_open');}catch(e){}if(!app.querySelector('#pin')){tHome();return;}app.insertAdjacentHTML('afterbegin','<div class="box fail">'+esc(r&&r.msg||'안 됐어요')+'</div>');return;}
     var q=r.quiz;title(q);document.getElementById('sub').textContent=q.cls+' · '+q.n+'문제 · '+q.min+'분';
     var done=r.list.filter(function(x){return x.score!=null;}),passN=done.filter(function(x){return x.score>=90;}).length;
     var h='<div class="box">';
     if(!q.start)h+='<button class="btn" id="go">▶ 시작 ('+q.min+'분)</button> <span class="muted">누르면 모든 태블릿에 문제가 열려요</span>';
     else{var left=Math.max(0,Math.round((q.start+q.min*60000-q.now)/1000));h+='<p class="big">'+(left?'진행 중 · 남은 시간 '+Math.floor(left/60)+':'+('0'+left%60).slice(-2):'시간 끝')+'</p><button class="btn line" id="stop">시작 취소</button> ';}
-    h+=' <button class="btn '+(q.open?'line':'red')+'" id="rv">'+(q.open?'정답 숨기기':'🔓 정답 공개')+'</button></div>';
+    h+=' <button class="btn '+(q.open?'line':'red')+'" id="rv">'+(q.open?'정답 숨기기':'🔓 정답 공개')+'</button> <button class="btn line" id="end">⏹ 종료 (테스트 목록)</button></div>';
     h+='<div class="box"><p class="big">제출 '+done.length+' / '+r.list.length+'명 · 통과 '+passN+'명</p><table><tr><th>이름</th><th>점수</th><th>틀린 번호</th></tr>'+r.list.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+(x.score==null?'<span class="muted">-</span>':'<b class="'+(x.score>=90?'pass':'fail')+'" style="font-size:17px">'+x.score+'</b>')+'</td><td>'+esc(x.wrong.join(', '))+'</td></tr>';}).join('')+'</table></div>';
     if(r.ta)h+='<div class="box"><p class="big">🧭 유형 분석 <span class="muted" style="font-size:14px">반 전체 · 꼬리표가 있는 시험만</span></p><div style="white-space:pre-wrap;font-size:16px;line-height:1.7">'+esc(r.ta)+'</div></div>';
     if(r.often.length)h+='<div class="box"><p class="big">많이 틀린 문제 (설명할 것)</p>'+r.often.map(function(o){return '<div class="key"><b>'+o.no+'번</b> '+o.n+'명 · 정답 '+esc(/^\d$/.test(o.ans)?C(+o.ans):o.ans)+'</div>';}).join('')+'</div>';
@@ -194,6 +209,7 @@ function tLoad(fn,arg){
     var g=document.getElementById('go');if(g)g.onclick=function(){tLoad('quizStart',true);};
     var s=document.getElementById('stop');if(s)s.onclick=function(){modal('<p class="big">시작을 취소할까요?</p><p class="muted">학생들 화면이 대기 상태로 돌아가지 않을 수 있어요.</p><p><button class="btn red" id="y">취소하기</button> <button class="btn line" onclick="modal()">아니요</button></p>');document.getElementById('y').onclick=function(){modal();tLoad('quizStart',false);};};
     document.getElementById('rv').onclick=function(){tLoad('quizReveal',!q.open);};
+    document.getElementById('end').onclick=tEnd;
     var tb=document.getElementById('trb');if(tb)tb.onclick=function(){try{localStorage.setItem('qtr',TR()?'0':'1');}catch(e){}tLoad();};
     clearTimeout(T.t);T.t=setTimeout(function(){tLoad();},10000);
   }).catch(function(){clearTimeout(T.t);T.t=setTimeout(function(){tLoad();},10000);});
