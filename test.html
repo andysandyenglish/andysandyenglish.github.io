@@ -118,19 +118,24 @@ function test(){
   for(var i=1;i<=n;i++){
     var d=(q.qs||[])[i-1]||{},v=S.ans[i-1];
     h+='<div class="q'+(v!==''?' ans':'')+'" id="q'+i+'"><div class="st"><span class="qn">'+i+'.</span>'+fm(d.s||'')+'</div>';
-    if(d.o){h+='<div class="ops">'+d.o.map(function(o,j){var val=d.tv?o:String(j+1);return '<div class="op'+(v===val?' on':'')+'" data-i="'+i+'" data-v="'+esc(val)+'"><span class="c">'+(d.tv?String.fromCharCode(65+j):C(j+1))+'</span><span>'+fm(o)+'</span></div>';}).join('')+'</div>';}
+    if(d.o&&d.ms>1){var sel=String(v).split(',');h+='<div class="muted" style="margin:4px 0">✔ '+d.ms+'개를 골라요</div><div class="ops">'+d.o.map(function(o,j){var val=String(j+1);return '<div class="op mo'+(sel.indexOf(val)>=0?' on':'')+'" data-i="'+i+'" data-v="'+val+'"><span class="c">'+C(j+1)+'</span><span>'+fm(o)+'</span></div>';}).join('')+'</div>';}
+    else if(d.np>1){var pv=pSplit(v,d.np);h+='<div class="parts">'+pv.map(function(x,j){return '<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><b>('+(j+1)+')</b><input class="tx tp" style="flex:1" data-i="'+i+'" data-j="'+j+'" value="'+esc(x)+'" placeholder="('+(j+1)+') 답" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>';}).join('')+'</div>';}
+    else if(d.o){h+='<div class="ops">'+d.o.map(function(o,j){var val=d.tv?o:String(j+1);return '<div class="op'+(v===val?' on':'')+'" data-i="'+i+'" data-v="'+esc(val)+'"><span class="c">'+(d.tv?String.fromCharCode(65+j):C(j+1))+'</span><span>'+fm(o)+'</span></div>';}).join('')+'</div>';}
     else if(mc[i]&&!d.s){h+='<div class="row5">'+[1,2,3,4,5].map(function(j){return '<div class="op'+(v===String(j)?' on':'')+'" data-i="'+i+'" data-v="'+j+'"><span class="c">'+C(j)+'</span></div>';}).join('')+'</div>';}
     else{h+='<input class="tx" data-i="'+i+'" value="'+esc(v)+'" placeholder="'+esc(d.p||'답을 쓰세요')+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">';}
     h+='</div>';
   }
   app.innerHTML=h+'<div class="bar"><span class="muted" id="cnt"></span><button class="btn" id="sb">제출하기</button></div>';
-  [].forEach.call(app.querySelectorAll('.op'),function(el){el.onclick=function(){var i=+el.getAttribute('data-i');set(i,el.getAttribute('data-v'));[].forEach.call(document.querySelectorAll('.op[data-i="'+i+'"]'),function(x){x.classList.toggle('on',x===el);});};});
-  [].forEach.call(app.querySelectorAll('input.tx'),function(el){el.oninput=function(){set(+el.getAttribute('data-i'),el.value);};});
+  [].forEach.call(app.querySelectorAll('.op.mo'),function(el){el.onclick=function(){var i=+el.getAttribute('data-i');el.classList.toggle('on');var a=[].filter.call(document.querySelectorAll('.op.mo[data-i="'+i+'"]'),function(x){return x.classList.contains('on');}).map(function(x){return +x.getAttribute('data-v');}).sort(function(a,b){return a-b;});set(i,a.join(','));};});
+  [].forEach.call(app.querySelectorAll('input.tp'),function(el){el.oninput=function(){var i=+el.getAttribute('data-i'),a=[].map.call(document.querySelectorAll('input.tp[data-i="'+i+'"]'),function(x){return x.value.trim();});set(i,a.some(function(x){return x!=='';})?a.map(function(x,j){return '('+(j+1)+') '+x;}).join(' '):'');};});
+  [].forEach.call(app.querySelectorAll('.op:not(.mo)'),function(el){el.onclick=function(){var i=+el.getAttribute('data-i');set(i,el.getAttribute('data-v'));[].forEach.call(document.querySelectorAll('.op[data-i="'+i+'"]'),function(x){x.classList.toggle('on',x===el);});};});
+  [].forEach.call(app.querySelectorAll('input.tx:not(.tp)'),function(el){el.oninput=function(){set(+el.getAttribute('data-i'),el.value);};});
   document.getElementById('sb').onclick=function(){var left=S.ans.filter(function(a){return String(a).trim()==='';}).length;
     modal('<p class="big">제출할까요?</p>'+(left?'<p class="fail">아직 '+left+'문제를 안 풀었어요.</p>':'<p class="muted">제출하면 고칠 수 없어요.</p>')+'<p><button class="btn" id="y">제출</button> <button class="btn line" onclick="modal()">더 풀기</button></p>');
     document.getElementById('y').onclick=function(){modal();submit();};};
   cnt();clock();
 }
+function pSplit(v,n){var a=[];for(var j=0;j<n;j++)a.push('');if(!v)return a;var m=String(v).split(/\s*\((\d)\)\s*/);for(var k=1;k<m.length;k+=2){var x=+m[k]-1;if(x>=0&&x<n)a[x]=m[k+1]||'';}return a;}
 function set(i,v){S.ans[i-1]=v;store(key(),S.ans);var b=document.getElementById('q'+i);if(b)b.classList.toggle('ans',String(v).trim()!=='');cnt();}
 function cnt(){var c=S.ans.filter(function(a){return String(a).trim()!=='';}).length,e=document.getElementById('cnt');if(e)e.textContent='푼 문제 '+c+' / '+S.q.n;}
 function clock(){
