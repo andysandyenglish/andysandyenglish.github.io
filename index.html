@@ -5,21 +5,35 @@
 <style>body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;margin:0;background:#f4f6f8;color:#222}
 .top{background:#0b7a75;color:#fff;padding:18px 16px}.top h1{margin:0;font-size:20px}.msg{padding:24px 16px;font-size:15px;color:#555;line-height:1.7}</style>
 </head><body>
-<div class="top"><h1>앤디샌디영어</h1></div><div class="msg" id="msg">과제를 불러오는 중이에요… ⏳<br><span style="font-size:13px;color:#888">처음 열 때 10~20초쯤 걸릴 수 있어요. 잠시만 기다려 주세요.</span></div>
+<div class="top"><h1>앤디샌디영어</h1></div><div class="msg" id="msg">과제를 불러오는 중이에요… ⏳<br><span style="font-size:13px;color:#888">잠시만 기다려 주세요.</span></div>
 <script>
 var EXEC='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
 var SHIM="<script>(function(){var EXEC='"+EXEC+"';function mk(){var s=null,f=null,o={withSuccessHandler:function(h){s=h;return o;},withFailureHandler:function(h){f=h;return o;}};['studentPage','studentCheck','studentExcuse'].forEach(function(n){o[n]=function(){var a=[].slice.call(arguments),ss=s,ff=f;fetch(EXEC,{method:'POST',credentials:'omit',body:JSON.stringify({fn:n,args:a})}).then(function(r){return r.json();}).then(function(j){if(!j||j.err)throw new Error(j&&j.err||'x');if(ss)ss(j.res);}).catch(function(e){if(ff)ff(e);});};});return o;}window.google={script:{}};Object.defineProperty(window.google.script,'run',{get:mk});})();<\/script>";
-function fail(){document.getElementById('msg').innerHTML='과제를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요. 계속 안 되면 학원으로 알려 주세요.<br><br><button onclick="location.reload()" style="font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid #0b7a75;background:#fff;color:#0b7a75">다시 불러오기</button>';}
+function fail(){var m=document.getElementById('msg');if(!m)return;m.innerHTML='과제를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요. 계속 안 되면 학원으로 알려 주세요.<br><br><button onclick="location.reload()" style="font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid #0b7a75;background:#fff;color:#0b7a75">다시 불러오기</button>';}
 (function(){
   var code=(new URLSearchParams(location.search)).get('s')||'';
   if(!code){document.getElementById('msg').textContent='링크가 맞지 않습니다. 학원으로 문의해 주세요.';return;}
+  // 12/8 속도: 이 폰·태블릿에서 마지막으로 본 화면을 먼저 바로 보여 주고, 그사이 새 점수를 받아 와서 바꿔 끼움
+  var KEY='asb1_'+code, MAXAGE=3*24*3600*1000, touched=false, shown=null;
+  function build(j){return j.html.replace(/<base target="_top">/i,'<base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+(j.title||'앤디샌디영어').replace(/</g,'')+'</title>'+SHIM);}
+  function render(h,keepScroll){var y=keepScroll?(window.scrollY||0):0;document.open();document.write(h);document.close();touched=false;
+    ['click','input','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){touched=true;},{capture:true,passive:true});});
+    if(y)setTimeout(function(){window.scrollTo(0,y);},50);}
+  function badge(html,color){var b=document.getElementById('asbBadge');if(!b){b=document.createElement('div');b.id='asbBadge';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:'+(color||'#0b7a75')+';color:#fff;font-size:13px;padding:8px 14px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:90%;text-align:center;font-family:-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif';(document.body||document.documentElement).appendChild(b);}b.style.background=color||'#0b7a75';b.innerHTML=html;return b;}
+  function noBadge(){var b=document.getElementById('asbBadge');if(b)b.remove();}
+  var c=null;try{c=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){c=null;}
+  if(c&&c.h&&(Date.now()-(c.t||0))<MAXAGE){shown=c.h;render(c.h,false);badge('🔄 새 점수 확인 중…');}
   fetch(EXEC+'?api=boot&s='+encodeURIComponent(code),{credentials:'omit'})
    .then(function(r){return r.json();})
    .then(function(j){
-     if(!j||!j.html){fail();return;}
-     var h=j.html.replace(/<base target="_top">/i,'<base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+(j.title||'앤디샌디영어').replace(/</g,'')+'</title>'+SHIM);
-     document.open();document.write(h);document.close();
-   }).catch(fail);
+     if(!j||!j.html){if(shown){badge('⚠️ 지난번 화면이에요 · 새로 불러오지 못했어요 <u onclick="location.reload()">다시</u>','#b45309');}else fail();return;}
+     var h=build(j);
+     try{localStorage.setItem(KEY,JSON.stringify({h:h,t:Date.now()}));}catch(e){try{Object.keys(localStorage).filter(function(k){return k.indexOf('asb1_')===0&&k!==KEY;}).forEach(function(k){localStorage.removeItem(k);});localStorage.setItem(KEY,JSON.stringify({h:h,t:Date.now()}));}catch(e2){}}
+     if(!shown){render(h,false);return;}
+     if(h===shown){noBadge();return;}
+     if(!touched){shown=h;render(h,true);return;}
+     badge('✅ 새 점수가 들어왔어요 · <u>눌러서 새로 보기</u>').onclick=function(){shown=h;render(h,true);};
+   }).catch(function(){if(shown){badge('⚠️ 지난번 화면이에요 · 새로 불러오지 못했어요 <u onclick="location.reload()">다시</u>','#b45309');}else fail();});
 })();
 </script>
 </body></html>
