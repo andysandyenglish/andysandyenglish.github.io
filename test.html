@@ -245,4 +245,68 @@ function nfGo(n,quiet){
 document.getElementById('nfb').onclick=function(){nfGo(document.getElementById('nfi').value);};
 document.getElementById('nfi').onkeydown=function(e){if(e.key==='Enter')nfGo(this.value);};
 </script>
+<!-- 12/8 성장노트: 수업 테스트 첫 화면 '📋 내 과제 확인' -->
+<style>
+#hwBtnBox{text-align:center}
+#hwBtn{background:#f59e0b;color:#fff;border:0;border-radius:12px;font-size:19px;font-weight:bold;padding:14px 22px;width:100%;max-width:420px}
+#hwOv{position:fixed;inset:0;background:#f4f6f8;z-index:50;display:none;flex-direction:column}
+#hwOv .bar{background:#0b7a75;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#hwOv .bar b{font-size:18px}
+#hwBack{background:#fff;color:#0b7a75;border:0;border-radius:10px;font-size:16px;font-weight:bold;padding:9px 14px}
+#hwForm{max-width:420px;margin:18px auto;background:#fff;border-radius:14px;padding:18px;width:calc(100% - 28px)}
+#hwForm label{display:block;font-size:14px;color:#555;margin:10px 0 4px}
+#hwForm input{width:100%;font-size:20px;padding:10px;border:1px solid #ccc;border-radius:10px;-webkit-user-select:text;user-select:text}
+#hwGo{margin-top:16px;width:100%;background:#0b7a75;color:#fff;border:0;border-radius:12px;font-size:19px;font-weight:bold;padding:13px}
+#hwMsg{color:#c0392b;font-size:15px;min-height:20px;margin-top:10px}
+#hwFr{flex:1;border:0;width:100%;display:none;background:#fff}
+</style>
+<div id="hwOv">
+  <div class="bar"><b id="hwTtl">📋 내 과제 확인</b><button id="hwBack">← 수업 테스트로 돌아가기</button></div>
+  <div id="hwForm">
+    <label>기수 (숫자만)</label><input id="hwG" inputmode="numeric" placeholder="예: 11" autocomplete="off">
+    <label>이름</label><input id="hwN" placeholder="예: 박서준" autocomplete="off" autocorrect="off" spellcheck="false">
+    <label>내공·보카 아이디 숫자</label><input id="hwI" inputmode="numeric" placeholder="예: 1105" autocomplete="off">
+    <button id="hwGo">내 과제 보기</button>
+    <div id="hwMsg"></div>
+  </div>
+  <iframe id="hwFr" title="내 과제 확인"></iframe>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById('hwOv'),fr=document.getElementById('hwFr'),fm=document.getElementById('hwForm'),
+      g=document.getElementById('hwG'),n=document.getElementById('hwN'),i=document.getElementById('hwI'),
+      msg=document.getElementById('hwMsg'),go=document.getElementById('hwGo'),ttl=document.getElementById('hwTtl'),idle=null,busy=false;
+  function reset(){
+    clearTimeout(idle);fr.src='about:blank';fr.style.display='none';fm.style.display='block';
+    g.value='';n.value='';i.value='';msg.textContent='';ttl.textContent='📋 내 과제 확인';go.disabled=false;go.textContent='내 과제 보기';busy=false;
+  }
+  function close(){reset();ov.style.display='none';}
+  function kick(){clearTimeout(idle);idle=setTimeout(close,180000);}
+  function open(){reset();ov.style.display='flex';kick();setTimeout(function(){g.focus();},50);}
+  function send(){
+    if(busy)return;msg.textContent='';
+    var a=[g.value.trim(),n.value.trim(),i.value.trim()];
+    if(!a[0]||a[1].length<2||a[2].length<2){msg.textContent='기수, 이름, 아이디 숫자를 모두 넣어 주세요.';return;}
+    busy=true;go.disabled=true;go.textContent='찾는 중… ⏳';
+    api('tabletCode',a).then(function(r){
+      busy=false;go.disabled=false;go.textContent='내 과제 보기';
+      if(!r||r.err||!r.code){msg.textContent=(r&&r.err)||'다시 한 번 해 주세요.';return;}
+      ttl.textContent='📋 '+String(r.name||'').replace(/^\d+기/,'')+' 과제';
+      fm.style.display='none';fr.style.display='block';fr.src='./?s='+encodeURIComponent(r.code)+'&tab=1';kick();
+    }).catch(function(){busy=false;go.disabled=false;go.textContent='내 과제 보기';msg.textContent='연결이 안 됐어요. 잠시 뒤 다시 눌러 주세요.';});
+  }
+  go.onclick=send;[g,n,i].forEach(function(el){el.onkeydown=function(e){if(e.key==='Enter')send();};});
+  document.getElementById('hwBack').onclick=close;
+  ov.addEventListener('touchstart',kick,{passive:true});ov.addEventListener('click',kick);
+  fr.addEventListener('load',function(){try{var d=fr.contentDocument;d.addEventListener('touchstart',kick,{passive:true});d.addEventListener('click',kick);d.addEventListener('scroll',kick,true);}catch(e){}});
+  function addBtn(){
+    if(!document.getElementById('uid')||document.getElementById('hwBtnBox'))return;
+    var b=document.createElement('div');b.className='box';b.id='hwBtnBox';
+    b.innerHTML='<button id="hwBtn">📋 내 과제 확인</button><p class="muted" style="margin:8px 0 0">오늘 할 과제 순서를 볼 수 있어요</p>';
+    app.insertBefore(b,app.firstChild);document.getElementById('hwBtn').onclick=open;
+  }
+  if(typeof idHome==='function'){var _h=idHome;idHome=function(){var r=_h.apply(this,arguments);addBtn();close();return r;};}
+  addBtn();
+})();
+</script>
 </body></html>
