@@ -62,7 +62,7 @@ history.pushState(null,'',location.href);window.addEventListener('popstate',func
    집: 과제 확인 링크 → test.html?s=코드 → 이름 자동
    학원 태블릿: test.html → 내공·보카 아이디 → 내 테스트 → 끝나면 다시 아이디 화면 */
 var M=null,BACK=null;
-function mine(){api('quizMine',[CODE]).then(function(r){if(!r){err('과제 확인 링크로 다시 들어와 주세요.');return;}list(r);}).catch(function(){err();});}
+function mine(){/* 12/8 속도: 지난번 목록을 먼저 바로 보여 주고, 새 목록이 오면 화면을 안 옮겼을 때만 바꿈 */var ck='qm1_'+CODE,c=store(ck),snap=null;if(c&&c.t&&Date.now()-c.t<6*3600*1000){try{list(c.r);snap=app.innerHTML;}catch(e){snap=null;}}api('quizMine',[CODE]).then(function(r){if(!r){if(!snap)err('과제 확인 링크로 다시 들어와 주세요.');return;}store(ck,{t:Date.now(),r:r});if(!snap||app.innerHTML===snap)list(r);}).catch(function(){if(!snap)err();});}
 function idHome(){
   clearInterval(S.poll);clearTimeout(BACK);M=null;S={q:null,name:'',ans:[],off:0,tick:null,poll:null,sent:false};modal();
   document.getElementById('ttl').textContent='✏️ 앤디 바로잡기';document.getElementById('sub').textContent='';
