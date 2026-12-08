@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>앤디샌디 원장 한눈에</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f4f6f8;color:#222}
+.top{background:#0b7a75;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-size:19px}.sub{font-size:13px;opacity:.9;margin-top:3px}
+#q{width:100%;margin-top:8px;font-size:16px;padding:9px 12px;border:0;border-radius:10px}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;padding:10px;border:0;border-radius:10px;font-size:15px;font-weight:bold}
+.bA{background:#f59e0b;color:#fff}.bB{background:#fff;color:#0b7a75}
+.g1{margin:14px 12px 4px;font-weight:800;color:#0b7a75;font-size:17px}.g2{margin:2px 12px 6px;font-size:13px;color:#666}
+.kid{background:#fff;margin:6px 10px;border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:pointer}.kh b{font-size:16px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:#eef2f5;color:#334}
+.st0{background:#dcfce7;color:#166534}.st1{background:#fef9c3;color:#854d0e}.st2{background:#ffedd5;color:#9a3412}.st3,.st4{background:#fee2e2;color:#991b1b}
+.lk{margin-left:auto;font-size:13px;color:#0b7a75;text-decoration:none;font-weight:bold}
+.card{margin-top:6px}.card #glToday{margin:6px 0 0 !important}
+.muted{color:#888;font-size:13px;padding:6px 0}
+</style></head><body>
+<div class="top"><h1>👀 앤디샌디 원장 한눈에</h1><div class="sub" id="sub">불러오는 중…</div>
+<input id="q" placeholder="🔍 이름·반 검색 (예: 9기, 서준)">
+<div class="row"><button class="bA" id="openAll">📂 전체 펼치기 (오늘 할 순서)</button><button class="bB" id="closeAll">접기</button></div></div>
+<div id="list"></div>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
+var K=new URLSearchParams(location.search).get('k')||'';try{if(K)localStorage.setItem('glk',K);else K=localStorage.getItem('glk')||'';}catch(e){}
+var DATA=null,OPEN={},CARD={},Q=[],RUN=0;
+var STN=['0단계 양호','1단계 조금 부족','2단계 많이 부족','3단계 경고','4단계 위험'];
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function sub(t){document.getElementById('sub').textContent=t;}
+function load(){if(!K){sub('주소에 ?k= 열쇠가 없어요. 원장님 전용 주소로 다시 열어 주세요.');return;}
+fetch(EXEC,{method:'POST',credentials:'omit',body:JSON.stringify({fn:'glanceList',args:[K]})}).then(function(r){return r.json();}).then(function(r){
+if(!r||r.err||!r.res){sub('열 수 없어요: '+((r&&r.err)||'주소 확인'));return;}DATA=r.res;sub((DATA.at||'')+' 기준 · '+DATA.list.length+'명 · 이름을 누르면 그 아이만 펼쳐져요');draw();}).catch(function(){sub('연결이 안 됐어요. 잠시 뒤 새로 고침해 주세요.');});}
+function vis(){var q=document.getElementById('q').value.split(' ').join('');return DATA.list.filter(function(o){return !q||(o.name+o.cls).split(' ').join('').indexOf(q)>=0;});}
+function draw(){var h='',g1='',g2='';vis().forEach(function(o){
+if(o.grade!==g1){g1=o.grade;g2='';h+='<div class="g1">'+esc(o.grade)+'</div>';}
+var k2=o.type+' · '+o.cls;if(k2!==g2){g2=k2;h+='<div class="g2">'+esc(k2)+'</div>';}
+var ch='';if(o.paused)ch+='<span class="chip">⏸ 멈춤</span>';else if(o.ready){var s=Math.max(0,Math.min(4,o.stage||0));ch+='<span class="chip st'+s+'">'+STN[s]+'</span>';if(o.tn!=null)ch+='<span class="chip">오늘 '+o.td+'/'+o.tn+'</span>';if(o.nd)ch+='<span class="chip st3">🚨 덜 됨 '+o.nd+'</span>';}
+if(!o.consent&&!o.paused)ch+='<span class="chip st2">📝 동의서 아직</span>';
+h+='<div class="kid"><div class="kh" data-c="'+o.code+'"><b>'+esc(o.short||o.name)+'</b>'+ch+'<a class="lk" href="./?s='+o.code+'" target="_blank">링크 ↗</a></div><div class="card" id="c_'+o.code+'"></div></div>';});
+document.getElementById('list').innerHTML=h||'<div class="muted" style="padding:20px">찾는 아이가 없어요</div>';
+[].forEach.call(document.querySelectorAll('.kh'),function(el){el.onclick=function(e){if(e.target.className==='lk')return;var c=el.getAttribute('data-c');OPEN[c]=!OPEN[c];show(c);};});
+Object.keys(OPEN).forEach(function(c){if(OPEN[c])show(c);});}
+function cardOf(h){h=String(h||'');var a=h.indexOf('<div id="glToday"'),z=h.indexOf('<details id="glMore"');if(a<0)return '<div class="muted">오늘 카드 없음 (쉼·멈춤)</div>';return h.slice(a,z>a?z:a+30000);}
+function show(c){var b=document.getElementById('c_'+c);if(!b)return;if(!OPEN[c]){b.innerHTML='';return;}
+if(CARD[c]!=null){b.innerHTML=CARD[c];return;}b.innerHTML='<div class="muted">여는 중…</div>';if(Q.indexOf(c)<0)Q.push(c);next();}
+function next(){while(RUN<6&&Q.length){(function(c){RUN++;fetch(EXEC+'?api=boot&s='+encodeURIComponent(c),{credentials:'omit'}).then(function(r){return r.json();}).then(function(j){CARD[c]=cardOf(j&&j.html);}).catch(function(){CARD[c]='<div class="muted">못 불러왔어요 · 이름을 다시 눌러 주세요</div>';setTimeout(function(){delete CARD[c];},100);}).then(function(){RUN--;show(c);next();});})(Q.shift());}}
+document.getElementById('q').oninput=function(){if(DATA)draw();};
+document.getElementById('openAll').onclick=function(){if(!DATA)return;vis().forEach(function(o){if(!o.paused)OPEN[o.code]=true;});draw();};
+document.getElementById('closeAll').onclick=function(){OPEN={};if(DATA)draw();};
+load();
+</script></body></html>
