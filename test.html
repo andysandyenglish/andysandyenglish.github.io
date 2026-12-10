@@ -164,8 +164,8 @@ function show(r){
   }else if(r.wrong.length){h+=r.open&&r.keys?'<div class="box"><p class="big">정답</p>'+r.keys.map(function(k){return '<div class="key"><b>'+k.no+'번</b> → '+esc(/^\d$/.test(k.ans)?C(+k.ans):k.ans)+'</div>';}).join('')+'</div>':'<div class="box muted">선생님이 정답을 공개하면 여기에 전체 문제와 정답이 나와요.<br>그동안 틀린 문제를 다시 풀어 보세요.</div>';}
   else if(!r.open)h+='<div class="box muted">선생님이 정답을 공개하면 여기에 전체 문제와 정답이 나와요.</div>';
   if(r.wrong.length)h+='<div class="box muted">💡 다음 테스트로 바로 넘어가지 말고, 틀린 문제를 먼저 다시 보고 보세요. 점수가 오르는 가장 빠른 방법이에요.</div>';
-  h+=S.tab?'<div class="box" style="text-align:center"><button class="btn" onclick="idHome()">끝 · 다음 사람 (처음으로)</button><p class="muted">5분 뒤에는 저절로 처음 화면으로 돌아가요.</p></div>':(M?'<div class="box" style="text-align:center"><button class="btn line" onclick="list(M)">← 내 테스트 목록</button></div>':'<div class="box muted" style="text-align:center">끝났으면 태블릿을 내려놓고 기다려 주세요.</div>');
-  clearTimeout(BACK);if(S.tab)BACK=setTimeout(idHome,300000);
+  h+=S.tab?'<div class="box" style="text-align:center"><button class="btn" onclick="idHome()">끝 · 다음 사람 (처음으로)</button><p class="muted">화면을 30분 동안 만지지 않으면 처음 화면으로 돌아가요.</p></div>':(M?'<div class="box" style="text-align:center"><button class="btn line" onclick="list(M)">← 내 테스트 목록</button></div>':'<div class="box muted" style="text-align:center">끝났으면 태블릿을 내려놓고 기다려 주세요.</div>');
+  clearTimeout(BACK);if(S.tab){var BK=function(){clearTimeout(BACK);BACK=setTimeout(idHome,1800000);};BK();if(!window.__bk){window.__bk=1;['touchstart','scroll','click','keydown'].forEach(function(ev){window.addEventListener(ev,function(){if(S.tab&&S.q)BK();},{passive:true});});}} /* 12/10 원장: 결과·해설 보는 중엔 손댈 때마다 다시 30분 */
   app.innerHTML=h;window.scrollTo(0,0);
   var fa=document.getElementById('fa'),fw=document.getElementById('fw');
   if(fa&&fw){var vw=function(only){[].forEach.call(document.querySelectorAll('#al .ar'),function(el){el.style.display=only&&el.getAttribute('data-ok')==='1'?'none':'';});fa.className='btn'+(only?' line':'');fw.className='btn'+(only?'':' line');};fa.onclick=function(){vw(false);};fw.onclick=function(){vw(true);};}
