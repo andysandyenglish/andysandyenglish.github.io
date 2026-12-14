@@ -165,7 +165,7 @@ function show(r){
   else if(!r.open)h+='<div class="box muted">선생님이 정답을 공개하면 여기에 전체 문제와 정답이 나와요.</div>';
   if(r.wrong.length)h+='<div class="box muted">💡 다음 테스트로 바로 넘어가지 말고, 틀린 문제를 먼저 다시 보고 보세요. 점수가 오르는 가장 빠른 방법이에요.</div>';
   h+=S.tab?'<div class="box" style="text-align:center"><button class="btn" onclick="idHome()">끝 · 다음 사람 (처음으로)</button><p class="muted">화면을 30분 동안 만지지 않으면 처음 화면으로 돌아가요.</p></div>':(M?'<div class="box" style="text-align:center"><button class="btn line" onclick="list(M)">← 내 테스트 목록</button></div>':'<div class="box muted" style="text-align:center">끝났으면 태블릿을 내려놓고 기다려 주세요.</div>');
-  clearTimeout(BACK);if(S.tab){var BK=function(){clearTimeout(BACK);BACK=setTimeout(idHome,1800000);};BK();if(!window.__bk){window.__bk=1;['touchstart','scroll','click','keydown'].forEach(function(ev){window.addEventListener(ev,function(){if(S.tab&&S.q)BK();},{passive:true});});}} /* 12/10 원장: 결과·해설 보는 중엔 손댈 때마다 다시 30분 */
+  clearTimeout(BACK);if(S.tab){var BK=function(){clearTimeout(BACK);BACK=null/* 12/14 원장: 시간 지나도 아이디 화면으로 안 나감 */;};BK();if(!window.__bk){window.__bk=1;['touchstart','scroll','click','keydown'].forEach(function(ev){window.addEventListener(ev,function(){if(S.tab&&S.q)BK();},{passive:true});});}} /* 12/10 원장: 결과·해설 보는 중엔 손댈 때마다 다시 30분 */
   app.innerHTML=h;window.scrollTo(0,0);
   var fa=document.getElementById('fa'),fw=document.getElementById('fw');
   if(fa&&fw){var vw=function(only){[].forEach.call(document.querySelectorAll('#al .ar'),function(el){el.style.display=only&&el.getAttribute('data-ok')==='1'?'none':'';});fa.className='btn'+(only?' line':'');fw.className='btn'+(only?'':' line');};fa.onclick=function(){vw(false);};fw.onclick=function(){vw(true);};}
@@ -281,7 +281,7 @@ document.getElementById('nfi').onkeydown=function(e){if(e.key==='Enter')nfGo(thi
     g.value='';n.value='';i.value='';msg.textContent='';ttl.textContent='📋 내 과제 확인';go.disabled=false;go.textContent='내 과제 보기';busy=false;
   }
   function close(){reset();ov.style.display='none';}
-  function kick(){clearTimeout(idle);idle=setTimeout(close,180000);}
+  function kick(){clearTimeout(idle);idle=null/* 12/14 원장: 과제 확인 창 저절로 안 닫힘 */;}
   function open(){reset();ov.style.display='flex';kick();setTimeout(function(){g.focus();},50);}
   function send(){
     if(busy)return;msg.textContent='';
