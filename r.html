@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>한 주 학습 보고 · 앤디샌디영어</title>
+<style>body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;margin:0;background:#f4f6f8;color:#222}.top{background:#0b7a75;color:#fff;padding:18px 16px}.top h1{margin:0;font-size:20px}.msg{padding:24px 16px;font-size:15px;color:#555;line-height:1.7}</style>
+</head><body>
+<div class="top"><h1>앤디샌디영어</h1></div><div class="msg" id="msg">한 주 학습 보고를 불러오는 중이에요… ⏳<br><span style="font-size:13px;color:#888">잠시만 기다려 주세요.</span></div>
+<script>
+// 12/14 한 주 학습 보고: 구글 계정이 여러 개인 폰에서도 열리게 github 주소로 엶
+var EXEC='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
+(function(){
+  var q=new URLSearchParams(location.search), code=(q.get('wr')||'').replace(/[^A-Za-z0-9]/g,''), me=q.get('me')==='1';
+  var m=document.getElementById('msg');
+  function fail(){m.innerHTML='보고를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요. 계속 안 되면 앤디쌤(010-5235-5069)께 알려 주세요.';}
+  if(!code){m.textContent='링크가 맞지 않습니다. 앤디쌤(010-5235-5069)께 알려 주세요.';return;}
+  fetch(EXEC+'?wr='+code+'&api=boot'+(me?'&me=1':'')).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.html){fail();return;}
+    var h='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_top"><title>한 주 학습 보고 · 앤디샌디영어</title></head><body>'+j.html+'</body></html>';
+    document.open();document.write(h);document.close();
+  }).catch(fail);
+})();
+</script>
+</body></html>
