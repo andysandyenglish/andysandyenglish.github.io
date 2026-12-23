@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow">
+<title>반별 과제표</title>
+<style>body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;margin:0;background:#fff;color:#222}.top{background:#5a2d1a;color:#fff;padding:18px 16px}.top h1{margin:0;font-size:22px}.msg{padding:24px 16px;font-size:16px;color:#555;line-height:1.7}</style>
+</head><body>
+<div class="top"><h1>반별 과제표</h1></div><div class="msg" id="msg">불러오는 중이에요…</div>
+<script>
+// 12/23 반별 과제표: 구글 계정이 여러 개인 휴대폰에서도 열리게 github 주소로 엶 (원장 전용 · 주소의 k가 있어야 열림)
+var EXEC='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
+(function(){
+  var k=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,''),m=document.getElementById('msg');
+  try{if(k)localStorage.setItem('glk',k);else k=(localStorage.getItem('glk')||'').replace(/[^A-Za-z0-9]/g,'');}catch(e){}
+  if(!k){m.textContent='원장님 전용 주소로 다시 열어 주세요.';return;}
+  fetch(EXEC+'?v=kb&api=boot&k='+encodeURIComponent(k),{credentials:'omit'}).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.html){m.textContent='열 수 없어요. 원장님 전용 주소인지 확인해 주세요.';return;}
+    document.open();document.write(j.html);document.close();document.title='반별 과제표';
+  }).catch(function(){m.textContent='열 수 없어요. 주소가 맞는지 확인하고, 잠시 뒤 새로 고침해 주세요.';});
+})();
+</script></body></html>

@@ -19,6 +19,7 @@ body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .nm{border:2px solid #cfe7e5;background:#fff;border-radius:12px;padding:16px 8px;font-size:20px;font-weight:bold;text-align:center;cursor:pointer}
 .nm.done{opacity:.35}
+.nm[data-id]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .q{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);border:2px solid transparent}
 .q.ans{border-color:#cfe7e5}
 .qn{font-weight:bold;font-size:18px;color:#0b7a75;margin-right:6px}
@@ -187,9 +188,35 @@ function tHome(){
     var todayL=L.filter(function(q){return q.sd===td;});
     var h='<div class="box"><p class="big">선생님 화면</p><input class="tx" id="pin" type="password" inputmode="numeric" placeholder="선생님 번호 4자리" value="'+esc(T.pin)+'">';
     if(todayL.length)h+='<p class="big" style="margin-top:14px">🟢 오늘 테스트</p><div class="grid">'+todayL.map(card).join('')+'</div>';
-    h+='<p class="big" style="margin-top:14px">반 고르기</p><div class="grid">'+cls.map(function(c){var n=L.filter(function(q){return q.cls===c;}).length;return '<div class="nm cb" data-c="'+esc(c)+'">'+esc(c)+'<div class="muted">테스트 '+n+'개</div></div>';}).join('')+'</div><div id="cl"></div></div>';
+    h+='<p class="big" style="margin-top:14px">반 고르기</p><p class="muted" style="margin:4px 0 8px">지울 테스트는 칸을 꾹 누르세요</p><div class="grid">'+cls.map(function(c){var n=L.filter(function(q){return q.cls===c;}).length;return '<div class="nm cb" data-c="'+esc(c)+'">'+esc(c)+'<div class="muted">테스트 '+n+'개</div></div>';}).join('')+'</div><div id="cl"></div></div>';
     app.innerHTML=h;
-    var bind=function(){[].forEach.call(app.querySelectorAll('.nm[data-id]'),function(el){el.onclick=function(){T.pin=document.getElementById('pin').value.trim();try{sessionStorage.setItem('qpin',T.pin);localStorage.setItem('qpin',T.pin);}catch(e){}T.id=+el.getAttribute('data-id');try{localStorage.setItem('qt_open',String(T.id));}catch(e){}tLoad();};});};
+    var askDel=function(el){var id=+el.getAttribute('data-id'),one=L.filter(function(q){return q.id===id;})[0];if(!one)return;
+      var old=document.getElementById('dlg');if(old)old.parentNode.removeChild(old);
+      var w=document.createElement('div');w.id='dlg';w.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';
+      w.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px 16px;max-width:360px;width:100%;text-align:center"><p class="big" style="margin:0 0 6px">이 테스트를 삭제할까요?</p><p class="muted" style="margin:0 0 14px">'+esc(one.name)+' · '+esc(one.cls)+'</p><div style="display:flex;gap:10px"><button id="dn" class="btn line" style="flex:1">취소</button><button id="dy" class="btn" style="flex:1;background:#c62828;color:#fff">삭제</button></div><p class="muted" style="margin:10px 0 0">점수는 시트에 그대로 남고, 되돌릴 수 있어요.</p></div>';
+      document.body.appendChild(w);
+      var close=function(){if(w.parentNode)w.parentNode.removeChild(w);};
+      document.getElementById('dn').onclick=close;
+      document.getElementById('dy').onclick=function(){var bt=this;bt.disabled=true;bt.textContent='…';var pin=(document.getElementById('pin')||{}).value||T.pin||'';pin=String(pin).trim();
+        api('quizHide',[id,pin,true]).then(function(r){close();if(!r||!r.ok){alert(r&&r.msg||'안 됐어요. 다시 눌러 주세요.');return;}
+          try{sessionStorage.setItem('qpin',pin);localStorage.setItem('qpin',pin);}catch(e){}T.pin=pin;
+          L=L.filter(function(q){return q.id!==id;});
+          [].forEach.call(app.querySelectorAll('.nm[data-id="'+id+'"]'),function(x){x.onclick=null;x.removeAttribute('data-id');x.style.opacity='.8';x.innerHTML='<div class="muted">삭제했어요 · '+esc(one.name)+'</div><button class="btn line" style="margin-top:8px">되돌리기</button>';
+            x.querySelector('button').onclick=function(e2){e2.stopPropagation();this.disabled=true;api('quizHide',[id,pin,false]).then(function(y){if(y&&y.ok)tHome();else alert(y&&y.msg||'안 됐어요.');}).catch(function(){alert('연결이 안 됐어요. 새로 고침해서 확인해 주세요.');});};});
+        }).catch(function(){close();alert('연결이 안 됐어요. 새로 고침해서 확인해 주세요.');});};
+    };
+    var bindLong=function(el){var tm=0,sx=0,sy=0;
+      var stop=function(){if(tm){clearTimeout(tm);tm=0;}};
+      var start=function(x,y){stop();sx=x;sy=y;el._lp=false;tm=setTimeout(function(){tm=0;el._lp=true;askDel(el);},700);};
+      el.addEventListener('touchstart',function(e){var t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
+      el.addEventListener('touchmove',function(e){var t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)stop();},{passive:true});
+      el.addEventListener('touchend',stop);el.addEventListener('touchcancel',stop);
+      el.addEventListener('mousedown',function(e){if(e.button===0)start(e.clientX,e.clientY);});
+      el.addEventListener('mousemove',function(e){if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop();});
+      el.addEventListener('mouseup',stop);el.addEventListener('mouseleave',stop);
+      el.addEventListener('contextmenu',function(e){e.preventDefault();});
+    };
+    var bind=function(){[].forEach.call(app.querySelectorAll('.nm[data-id]'),function(el){if(!el._lb){el._lb=1;bindLong(el);}el.onclick=function(){if(el._lp){el._lp=false;return;}T.pin=document.getElementById('pin').value.trim();try{sessionStorage.setItem('qpin',T.pin);localStorage.setItem('qpin',T.pin);}catch(e){}T.id=+el.getAttribute('data-id');try{localStorage.setItem('qt_open',String(T.id));}catch(e){}tLoad();};});};
     [].forEach.call(app.querySelectorAll('.cb'),function(el){el.onclick=function(){var c=el.getAttribute('data-c');var my=L.filter(function(q){return q.cls===c;});my.sort(function(a,b){var x=a.sd===td?0:!a.sd?1:2,y=b.sd===td?0:!b.sd?1:2;return x-y;});document.getElementById('cl').innerHTML='<p class="big" style="margin-top:14px">'+esc(c)+'</p><div class="grid">'+my.map(card).join('')+'</div>';[].forEach.call(app.querySelectorAll('.cb'),function(x){x.style.outline='';});el.style.outline='3px solid #0b7a75';var clE=document.getElementById('cl');setTimeout(function(){try{clE.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){clE.scrollIntoView();}},50);bind();};});
     bind();
   }).catch(function(){err();});

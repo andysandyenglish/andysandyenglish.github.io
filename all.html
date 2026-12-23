@@ -22,6 +22,7 @@
 </style></head><body>
 <div class="top"><h1>👀 앤디샌디 원장 한눈에</h1><div class="sub" id="sub">불러오는 중…</div>
 <input id="q" placeholder="🔍 이름·반 검색 (예: 9기, 서준)">
+<a id="kbgo" href="#" style="display:block;margin-top:8px;background:#5a2d1a;color:#fff;border-radius:10px;padding:10px;text-align:center;font-size:15px;font-weight:bold;text-decoration:none">📋 반별 과제표 열기</a>
 <div class="row"><button class="bA" id="openAll">📂 전체 펼치기 (오늘 할 순서)</button><button class="bB" id="closeAll">접기</button></div></div>
 <div id="list"></div>
 <script>
@@ -50,6 +51,7 @@ if(CARD[c]!=null){b.innerHTML=CARD[c];return;}b.innerHTML='<div class="muted">�
 function next(){while(RUN<6&&Q.length){(function(c){RUN++;fetch(EXEC+'?api=boot&s='+encodeURIComponent(c),{credentials:'omit'}).then(function(r){return r.json();}).then(function(j){CARD[c]=cardOf(j&&j.html);}).catch(function(){CARD[c]='<div class="muted">못 불러왔어요 · 이름을 다시 눌러 주세요</div>';setTimeout(function(){delete CARD[c];},100);}).then(function(){RUN--;show(c);next();});})(Q.shift());}}
 document.getElementById('q').oninput=function(){if(DATA)draw();};
 document.getElementById('openAll').onclick=function(){if(!DATA)return;vis().forEach(function(o){if(!o.paused)OPEN[o.code]=true;});draw();};
+document.getElementById('kbgo').href='./kb.html'+(K?'?k='+encodeURIComponent(K):'');
 document.getElementById('closeAll').onclick=function(){OPEN={};if(DATA)draw();};
 load();
 </script></body></html>
