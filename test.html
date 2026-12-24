@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}td,th{padding:8px;borde
 <div id="md"></div>
 <script>
 var EXEC='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
-var P=new URLSearchParams(location.search), TEACH=P.get('t')==='1', CODE=P.get('s')||'';
+var P=new URLSearchParams(location.search), TEACH=P.get('t')==='1', CODE=P.get('s')||'', FL=P.get('f')||'';
 var S={q:null,name:'',ans:[],off:0,tick:null,poll:null,sent:false};
 var app=document.getElementById('app');
 function api(fn,args){return fetch(EXEC,{method:'POST',credentials:'omit',body:JSON.stringify({fn:fn,args:args||[]})}).then(function(r){return r.json();}).then(function(j){if(!j||j.err)throw new Error(j&&j.err||'x');return j.res;});}
@@ -66,13 +66,13 @@ var M=null,BACK=null;
 function mine(){/* 12/8 속도: 지난번 목록을 먼저 바로 보여 주고, 새 목록이 오면 화면을 안 옮겼을 때만 바꿈 */var ck='qm1_'+CODE,c=store(ck),snap=null;if(c&&c.t&&Date.now()-c.t<6*3600*1000){try{list(c.r);snap=app.innerHTML;}catch(e){snap=null;}}api('quizMine',[CODE]).then(function(r){if(!r){if(!snap)err('과제 확인 링크로 다시 들어와 주세요.');return;}store(ck,{t:Date.now(),r:r});if(!snap||app.innerHTML===snap)list(r);}).catch(function(){if(!snap)err();});}
 function logoutTab(){try{localStorage.removeItem('qtab_uid');}catch(e){}idHome();}
 /* 12/23 원장: 나갔다 들어와도 로그인 유지 · [로그아웃]을 눌러야 아이디 화면 */
-function autoTab(u){document.getElementById('ttl').textContent='✏️ 앤디 바로잡기';app.innerHTML='<div class="box"><p class="big">불러오는 중이에요… ⏳</p><p><button class="btn line" onclick="logoutTab()">로그아웃</button></p></div>';
+function autoTab(u){document.getElementById('ttl').textContent='✏️ 앤디 자동 채점 정답지';app.innerHTML='<div class="box"><p class="big">불러오는 중이에요… ⏳</p><p><button class="btn line" onclick="logoutTab()">로그아웃</button></p></div>';
   api('quizMineById',[u]).then(function(r){if(!r||r.err){logoutTab();return;}S.tab=true;list(r);}).catch(function(){app.innerHTML='<div class="box"><p class="big">연결이 안 됐어요</p><p><button class="btn" onclick="location.reload()">다시 시도</button></p><p><button class="btn line" onclick="logoutTab()">로그아웃</button></p></div>';});}
 function idHome(){
   clearInterval(S.poll);clearTimeout(BACK);M=null;S={q:null,name:'',ans:[],off:0,tick:null,poll:null,sent:false};modal();
-  document.getElementById('ttl').textContent='✏️ 앤디 바로잡기';document.getElementById('sub').textContent='';
+  document.getElementById('ttl').textContent='✏️ 앤디 자동 채점 정답지';document.getElementById('sub').textContent='';
   app.innerHTML='<div class="box"><p class="big">내공·보카 아이디를 넣어 주세요</p><input class="tx" id="uid" placeholder="예: andysandy0505" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><p><button class="btn" id="go">내 테스트 보기</button></p><p class="muted" id="em"></p></div>'+
-    '<div class="box muted">🏠 집에서는 과제 확인 링크의 <b>[✏️ 바로잡기 테스트 보기]</b>로 들어와 주세요.</div>';
+    '<div class="box muted">🏠 집에서는 과제 확인 링크의 <b>[✏️ 자동 채점 정답지 열기]</b>로 들어와 주세요.</div>';
   var u=document.getElementById('uid'),g=document.getElementById('go');
   var f=function(){var v=u.value.trim();if(!v)return;g.disabled=true;document.getElementById('em').textContent='찾는 중… ⏳';
     api('quizMineById',[v]).then(function(r){g.disabled=false;if(!r||r.err){document.getElementById('em').textContent=r&&r.err||'아이디를 찾지 못했어요.';return;}store('qtab_uid',v);S.tab=true;list(r);}).catch(function(){g.disabled=false;document.getElementById('em').textContent='연결이 안 됐어요. 다시 눌러 주세요.';});};
@@ -80,13 +80,13 @@ function idHome(){
 }
 function list(r){
   M=r;S.name=r.name;clearInterval(S.poll);
-  document.getElementById('ttl').textContent='✏️ '+r.name+'의 바로잡기 테스트';document.getElementById('sub').textContent='';
+  document.getElementById('ttl').textContent='✏️ '+r.name+'의 '+(FL==='listen'?'듣기 정답 넣기 (자동 채점)':FL==='gram'?'문법 정답 넣기 (자동 채점)':'자동 채점 정답지');document.getElementById('sub').textContent='';
   var T=r.tests||[];
   if(!T.length){app.innerHTML='<div class="box"><p class="big">지금 볼 테스트가 없어요</p><p class="muted">선생님이 테스트를 열면 여기에 나와요.</p>'+(S.tab?'<button class="btn line" onclick="logoutTab()">로그아웃</button>':'<button class="btn line" onclick="location.reload()">새로고침</button>')+'</div>';return;}
   var grp=function(t,L){return L.length?'<div class="box"><p class="big">'+t+'</p><div class="grid">'+L.map(function(q){var i=T.indexOf(q);return '<div class="nm'+(q.done?' done':'')+'" data-k="'+i+'">'+esc(q.name.replace(/^독해 바로잡기 · /,'').replace(/^수업 중 문법 교재 문풀 과제 자동 채점 · /,'').replace(/ · 책에 먼저 풀고 답만 입력\)$/,')'))+'<div class="muted">'+(q.done?'✅ 제출함 · '+q.score+'점':(q.past?'지난 테스트':'아직 안 봄'))+'</div></div>';}).join('')+'</div></div>':'';};
-  var un=function(q){var m=/Unit\s*(\d+)/.exec(q.name);return m?+m[1]:999;},rd=T.filter(function(q){return q.rd;}).sort(function(a,b){return a.name.replace(/Unit.*$/,'')<b.name.replace(/Unit.*$/,'')?-1:a.name.replace(/Unit.*$/,'')>b.name.replace(/Unit.*$/,'')?1:un(a)-un(b);}),GBP='수업 중 문법 교재 문풀 과제 자동 채점 · ',isGb=function(q){return q.name.indexOf(GBP)===0;},pg=function(q){var m=/\((\d+)~/.exec(q.name);return m?+m[1]:999;},bk=function(q){return q.name.split(' · ')[1]||'';},gb=T.filter(isGb).sort(function(a,b){return bk(a)<bk(b)?-1:bk(a)>bk(b)?1:pg(a)-pg(b);}),td=T.filter(function(q){return !q.rd&&!q.past&&!isGb(q);}),ps=T.filter(function(q){return !q.rd&&q.past&&!isGb(q);});rd=rd.filter(function(q){return !isGb(q);});
+  var un=function(q){var m=/Unit\s*(\d+)/.exec(q.name);return m?+m[1]:999;},rd=T.filter(function(q){return q.rd;}).sort(function(a,b){return a.name.replace(/Unit.*$/,'')<b.name.replace(/Unit.*$/,'')?-1:a.name.replace(/Unit.*$/,'')>b.name.replace(/Unit.*$/,'')?1:un(a)-un(b);}),GBP='수업 중 문법 교재 문풀 과제 자동 채점 · ',isGb=function(q){return q.name.indexOf(GBP)===0;},pg=function(q){var m=/\((\d+)~/.exec(q.name);return m?+m[1]:999;},bk=function(q){return q.name.split(' · ')[1]||'';},gb=T.filter(isGb).sort(function(a,b){return bk(a)<bk(b)?-1:bk(a)>bk(b)?1:pg(a)-pg(b);}),td=T.filter(function(q){return !q.rd&&!q.past&&!isGb(q);}),ps=T.filter(function(q){return !q.rd&&q.past&&!isGb(q);});rd=rd.filter(function(q){return !isGb(q);});var isRdg=function(q){return /^(📚 지난 테스트 · )?독해 바로잡기/.test(q.name);},ls=rd.filter(function(q){return !isRdg(q);}),rdg=rd.filter(isRdg),allBtn=FL?'<p><button class="btn line" onclick="FL=\'\';list(M)">📋 다른 정답지도 모두 보기</button></p>':'',none=function(t){return '<div class="box"><p class="big">'+t+'</p><p class="muted">아직 내 책의 정답 넣는 칸이 없어요. 책에 풀어 오면 학원에서 채점해요.</p></div>';};
   app.innerHTML='<div class="box muted">💡 테스트를 본 뒤에는 바로 다음 테스트로 넘어가지 말고, <b>틀린 문제를 먼저 다시 보고</b> 보세요. 점수가 오르는 가장 빠른 방법이에요.</div>'+
-    (S.tab?'<div class="box" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>👤 '+esc(r.name)+'</b><button class="btn line" style="width:auto;margin:0" onclick="logoutTab()">내가 아니면 로그아웃</button></div>':'')+grp('📝 오늘 수업 테스트',td)+grp('✏️ 수업 중 문법 교재 문풀 과제 자동 채점 (책에 먼저 풀고 답만 넣어요)',gb)+grp('✏️ 독해 바로잡기',rd)+grp('📚 지난 테스트',ps)+(S.tab?'<p><button class="btn line" onclick="logoutTab()">🚪 로그아웃 (끝났거나 내가 아니면 눌러요)</button></p>':'');
+    (S.tab?'<div class="box" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>👤 '+esc(r.name)+'</b><button class="btn line" style="width:auto;margin:0" onclick="logoutTab()">내가 아니면 로그아웃</button></div>':'')+(FL==='listen'?(grp('🎧 듣기 정답 넣기 (자동 채점 · 책에 먼저 풀고 답만 넣어요)',ls)||none('🎧 듣기 정답 넣기'))+allBtn:FL==='gram'?(grp('✏️ 문법 정답 넣기 (자동 채점 · 책에 먼저 풀고 답만 넣어요)',gb)||none('✏️ 문법 정답 넣기'))+allBtn:grp('📝 오늘 수업 테스트',td)+grp('✏️ 문법 정답 넣기 (자동 채점 · 책에 먼저 풀고 답만 넣어요)',gb)+grp('🎧 듣기 정답 넣기 (자동 채점 · 책에 먼저 풀고 답만 넣어요)',ls)+grp('✏️ 독해 정답 넣기',rdg)+grp('📚 지난 테스트',ps))+(S.tab?'<p><button class="btn line" onclick="logoutTab()">🚪 로그아웃 (끝났거나 내가 아니면 눌러요)</button></p>':'');
   [].forEach.call(app.querySelectorAll('.nm'),function(el){el.onclick=function(){var q=T[+el.getAttribute('data-k')];S.q=q;S.sent=false;title(q);document.getElementById('sub').textContent=q.n+'문제 · '+q.min+'분';q.done?result():wait();};});
   window.scrollTo(0,0);
 }
