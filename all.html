@@ -39,9 +39,9 @@ function vis(){var q=document.getElementById('q').value.split(' ').join('');retu
 function draw(){var h='',g1='',g2='';vis().forEach(function(o){
 if(o.grade!==g1){g1=o.grade;g2='';h+='<div class="g1">'+esc(o.grade)+'</div>';}
 var k2=o.type+' · '+o.cls;if(k2!==g2){g2=k2;h+='<div class="g2">'+esc(k2)+'</div>';}
-var ch='';if(o.paused)ch+='<span class="chip">⏸ 멈춤</span>';else if(o.ready){var s=Math.max(0,Math.min(4,o.stage||0));ch+='<span class="chip st'+s+'">'+STN[s]+'</span>';if(o.tn!=null)ch+='<span class="chip">오늘 '+o.td+'/'+o.tn+'</span>';if(o.nd)ch+='<span class="chip st3">🚨 덜 됨 '+o.nd+'</span>';}
+var ch='';if(o.sp&&!o.paused)ch+='<span class="chip" style="background:#fff3cd;color:#5a2d1a;font-weight:700">'+esc(o.sp)+'</span>';if(o.paused)ch+='<span class="chip">⏸ 멈춤</span>';else if(o.ready){var s=Math.max(0,Math.min(4,o.stage||0));if(!o.sp)ch+='<span class="chip st'+s+'">'+STN[s]+'</span>';if(o.tn!=null)ch+='<span class="chip">오늘 '+o.td+'/'+o.tn+'</span>';if(o.nd)ch+='<span class="chip st3">🚨 덜 됨 '+o.nd+'</span>';}
 if(!o.consent&&!o.paused)ch+='<span class="chip st2">📝 동의서 아직</span>';
-h+='<div class="kid"><div class="kh" data-c="'+o.code+'"><b>'+esc(o.short||o.name)+'</b>'+ch+'<a class="lk" href="./?s='+o.code+'" target="_blank">링크 ↗</a></div><div class="card" id="c_'+o.code+'"></div></div>';});
+h+='<div class="kid"><div class="kh" data-c="'+o.code+'"><b>'+esc(o.short||o.name)+'</b>'+ch+'<a class="lk" href="./?s='+o.code+'" target="_blank">링크 ↗</a></div>'+(o.spw&&!o.paused?'<div style="font-size:13px;color:#555;padding:0 12px 8px">'+esc(o.spw)+'</div>':'')+'<div class="card" id="c_'+o.code+'"></div></div>';});
 document.getElementById('list').innerHTML=h||'<div class="muted" style="padding:20px">찾는 아이가 없어요</div>';
 [].forEach.call(document.querySelectorAll('.kh'),function(el){el.onclick=function(e){if(e.target.className==='lk')return;var c=el.getAttribute('data-c');OPEN[c]=!OPEN[c];show(c);};});
 Object.keys(OPEN).forEach(function(c){if(OPEN[c])show(c);});}
