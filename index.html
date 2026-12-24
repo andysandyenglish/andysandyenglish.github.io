@@ -19,10 +19,13 @@ function fail(){var m=document.getElementById('msg');if(!m)return;m.innerHTML='�
   function render(h,keepScroll){var y=keepScroll?(window.scrollY||0):0;document.open();document.write(h);document.close();touched=false;
     ['click','input','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){touched=true;},{capture:true,passive:true});});
     if(y)setTimeout(function(){window.scrollTo(0,y);},50);}
-  function badge(html,color){var b=document.getElementById('asbBadge');if(!b){b=document.createElement('div');b.id='asbBadge';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:'+(color||'#0b7a75')+';color:#fff;font-size:13px;padding:8px 14px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:90%;text-align:center;font-family:-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif';(document.body||document.documentElement).appendChild(b);}b.style.background=color||'#0b7a75';b.innerHTML=html;return b;}
-  function noBadge(){var b=document.getElementById('asbBadge');if(b)b.remove();}
+  function badge(html,color){noTop();var b=document.getElementById('asbBadge');if(!b){b=document.createElement('div');b.id='asbBadge';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:'+(color||'#0b7a75')+';color:#fff;font-size:13px;padding:8px 14px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:90%;text-align:center;font-family:-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif';(document.body||document.documentElement).appendChild(b);}b.style.background=color||'#0b7a75';b.innerHTML=html;return b;}
+  function noBadge(){var b=document.getElementById('asbBadge');if(b)b.remove();noTop();}
+  function dayOf(ms){var x=new Date(ms-4*3600000);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();} // 하루는 새벽 4시에 바뀜
+  function noTop(){var t=document.getElementById('asbTop');if(t)t.remove();}
+  function topBar(){noTop();var t=document.createElement('div');t.id='asbTop';t.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b45309;color:#fff;font-size:16px;font-weight:700;padding:12px 14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:-apple-system,\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif';t.textContent='🔄 새 화면을 불러오는 중이에요 · 잠깐만 기다려 주세요';(document.body||document.documentElement).appendChild(t);}
   var c=null;try{c=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){c=null;}
-  if(c&&c.h&&(Date.now()-(c.t||0))<MAXAGE){shown=c.h;render(c.h,false);badge('🔄 새 점수 확인 중…');}
+  if(c&&c.h&&(Date.now()-(c.t||0))<MAXAGE&&dayOf(c.t||0)===dayOf(Date.now())){shown=c.h;render(c.h,false);topBar();} // 12/24 원장: 어제 화면은 안 보여 주고(그날 처음 열 때는 불러오는 중), 오늘 본 화면만 바로 보여 주며 맨 위에 크게 안내
   fetch(EXEC+'?api=boot&s='+encodeURIComponent(code),{credentials:'omit'})
    .then(function(r){return r.json();})
    .then(function(j){
