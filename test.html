@@ -71,7 +71,7 @@ function autoTab(u){document.getElementById('ttl').textContent='✏️ 앤디 �
 function idHome(){
   clearInterval(S.poll);clearTimeout(BACK);M=null;S={q:null,name:'',ans:[],off:0,tick:null,poll:null,sent:false};modal();
   document.getElementById('ttl').textContent='✏️ 앤디 자동 채점 정답지';document.getElementById('sub').textContent='';
-  app.innerHTML='<div class="box"><p class="big">내공·보카 아이디를 넣어 주세요</p><input class="tx" id="uid" placeholder="예: andysandy0505" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><p><button class="btn" id="go">내 테스트 보기</button></p><p class="muted" id="em"></p></div>'+
+  app.innerHTML='<div class="box"><p class="big">내공·보카 아이디를 넣어 주세요</p><input class="tx" id="uid" placeholder="예: andysandy1001" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><p><button class="btn" id="go">내 테스트 보기</button></p><p class="muted" id="em"></p></div>'+
     '<div class="box muted">🏠 집에서는 과제 확인 링크의 <b>[✏️ 자동 채점 정답지 열기]</b>로 들어와 주세요.</div>';
   var u=document.getElementById('uid'),g=document.getElementById('go');
   var f=function(){var v=u.value.trim();if(!v)return;g.disabled=true;document.getElementById('em').textContent='찾는 중… ⏳';
@@ -295,9 +295,9 @@ document.getElementById('nfi').onkeydown=function(e){if(e.key==='Enter')nfGo(thi
 <div id="hwOv">
   <div class="bar"><b id="hwTtl">📋 내 과제 확인</b><button id="hwBack">← 수업 테스트로 돌아가기</button></div>
   <div id="hwForm">
-    <label>기수 (숫자만)</label><input id="hwG" inputmode="numeric" placeholder="예: 11" autocomplete="off">
-    <label>이름</label><input id="hwN" placeholder="예: 박서준" autocomplete="off" autocorrect="off" spellcheck="false">
-    <label>내공·보카 아이디 숫자</label><input id="hwI" inputmode="numeric" placeholder="예: 1105" autocomplete="off">
+    <label>기수 (숫자만)</label><input id="hwG" inputmode="numeric" placeholder="예: 1" autocomplete="off">
+    <label>이름</label><input id="hwN" placeholder="예: 홍길동" autocomplete="off" autocorrect="off" spellcheck="false">
+    <label>내공·보카 아이디 숫자</label><input id="hwI" inputmode="numeric" placeholder="예: 1001" autocomplete="off">
     <button id="hwGo">내 과제 보기</button>
     <div id="hwMsg"></div>
   </div>
