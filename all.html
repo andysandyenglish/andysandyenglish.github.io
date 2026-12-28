@@ -34,7 +34,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function sub(t){document.getElementById('sub').textContent=t;}
 function load(){if(!K){sub('주소에 ?k= 열쇠가 없어요. 원장님 전용 주소로 다시 열어 주세요.');return;}
 fetch(EXEC,{method:'POST',credentials:'omit',body:JSON.stringify({fn:'glanceList',args:[K]})}).then(function(r){return r.json();}).then(function(r){
-if(!r||r.err||!r.res){sub('열 수 없어요: '+((r&&r.err)||'주소 확인'));return;}DATA=r.res;sub((DATA.at||'')+' 기준 · '+DATA.list.length+'명 · 이름을 누르면 그 아이만 펼쳐져요');draw();}).catch(function(){sub('연결이 안 됐어요. 잠시 뒤 새로 고침해 주세요.');});}
+if(!r||r.err||!r.res){sub('열 수 없어요: '+((r&&r.err)||'주소 확인'));return;}DATA=r.res;sub((DATA.at||'')+' 기준 · '+DATA.list.length+'명 · 이름을 누르면 그 아이만 펼쳐져요 · 이름 옆 단계 순서: 이번 주 → 지난주 → 2주 전 → 3주 전 → 4주 전');draw();}).catch(function(){sub('연결이 안 됐어요. 잠시 뒤 새로 고침해 주세요.');});}
 function vis(){var q=document.getElementById('q').value.split(' ').join('');return DATA.list.filter(function(o){return !q||(o.name+o.cls).split(' ').join('').indexOf(q)>=0;});}
 function draw(){var h='',g1='',g2='';vis().forEach(function(o){
 if(o.grade!==g1){g1=o.grade;g2='';h+='<div class="g1">'+esc(o.grade)+'</div>';}
