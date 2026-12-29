@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>앤샌 마을 · 앤디샌디영어</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff8ee;color:#4a2a1a;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:17px;line-height:1.5}
+.top{background:#5a2d1a;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center}.top a{color:#ffe08a;text-decoration:none;font-size:16px;padding:6px 0}.top b{font-size:20px;margin-left:auto}
+main{max-width:480px;margin:auto;padding:14px}
+.card{background:#fff;border:2px solid #f0d9bd;border-radius:18px;padding:14px;margin-bottom:12px}
+.say{text-align:center;font-weight:700;font-size:18px;margin:4px 0 10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.p{border:2px solid #f0d9bd;border-radius:18px;padding:6px 6px 10px;font-family:inherit;font-weight:700;font-size:17px;color:#4a2a1a;cursor:pointer}.p.on{border-color:#e4577f;border-width:4px;padding:4px 4px 8px}
+.p svg{width:100%;height:auto;display:block}
+button.b{width:100%;min-height:50px;border:0;border-radius:14px;background:#e4577f;color:#fff;font-family:inherit;font-weight:700;font-size:18px;cursor:pointer;margin-top:10px}button.w{background:#fff;color:#5a2d1a;border:2px solid #e0bd97}button.w.on{background:#ffe3ec;border-color:#e4577f}
+input{width:100%;height:50px;border:2px solid #e0bd97;border-radius:14px;font-size:18px;padding:0 14px;color:#4a2a1a;font-family:inherit}
+.bar{height:16px;border-radius:9px;background:#f5e6d3;overflow:hidden}.bar i{display:block;height:100%;background:#ffb52e;border-radius:9px}
+.r{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #f5e6d3}.r:first-of-type{border:0}.d{letter-spacing:2px;color:#e4577f;font-size:19px;white-space:nowrap}.d s{color:#ead8c4;text-decoration:none}.m{color:#7d5f4d;font-size:15px}
+#scene{width:100%;display:block;cursor:pointer;border-radius:18px}
+.bd{transform-box:fill-box;transform-origin:50% 100%}.hop{animation:h .6s ease-out}@keyframes h{0%{transform:scale(1.08,.88)}40%{transform:translateY(-32px) scale(.96,1.06)}100%{transform:none}}
+.ht{opacity:0}.fly{animation:f 1s ease-out}@keyframes f{0%{opacity:0;transform:translateY(12px)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+@media(prefers-reduced-motion:reduce){.hop,.fly{animation:none}}
+</style></head><body>
+<div class="top"><a id="back" href="#">‹ 과제로 돌아가기</a><b>앤샌 마을</b></div>
+<main id="m"><p class="say">펫을 부르고 있어요…</p></main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbz8yybz4La7mAmek3L0mMIwpI_j92Qpe0r9V9XVpyb2FomZcuEeFhadB4IzOngQQVb1mA/exec';
+var CODE=(new URLSearchParams(location.search).get('s')||'').replace(/[^a-z0-9]/gi,''),M=document.getElementById('m'),D=null,sel='',LK='pet_'+CODE;
+var P={rabbit:['토끼','#FFE3EC','몽이'],cat:['고양이','#FFF0C9','치즈'],dog:['강아지','#DDF0FF','콩이'],dino:['공룡','#DDF6DF','초롱'],penguin:['펭귄','#E6E3FF','뽀뽀'],bear:['곰','#FFE6D3','달이']};
+document.getElementById('back').href='./?s='+CODE;
+function el(cx,cy,rx,ry,f,t){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"'+(t?' transform="rotate('+t+' '+cx+' '+cy+')"':'')+'/>'}
+function two(cx,cy,rx,ry,f,t){return el(-cx,cy,rx,ry,f,t?-t:0)+el(cx,cy,rx,ry,f,t||0)}
+function ln(d,c,w){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
+function face(m){var K='#3B2A26',s=two(33,20,7.5,5,'#FF9DB5');
+ if(m==='rest')return s+ln('M-28 8q8 7 16 0M12 8q8 7 16 0',K,3)+ln('M-4 20q4 3 8 0',K,2.2);
+ if(m==='joy')return s+two(20,6,8,10,K)+'<g fill="#fff"><circle cx="-17" cy="1.500" r="3.800"/><circle cx="23" cy="1.500" r="3.800"/><circle cx="-23" cy="11" r="1.800"/><circle cx="17" cy="11" r="1.800"/></g><path d="M-7 18h14q-1 11-7 11t-7-11z" fill="#C5405C"/><path d="M-4 25q4-3 8 0q-1 4-4 4t-4-4z" fill="#FF9DB5"/>';
+ if(m==='sad')return s+two(20,9,7,8,K)+'<g fill="#fff"><circle cx="-18" cy="6" r="2.800"/><circle cx="22" cy="6" r="2.800"/></g>'+ln('M-29-6l13-4M29-6l-13-4',K,2.6)+ln('M-6 24q6-6 12 0',K,2.4)+'<path d="M29 17q7 9 0 12q-7-3 0-12z" fill="#6EC3F4"/>';
+ if(m==='hungry')return s+two(20,7,7,9,K)+'<g fill="#fff"><circle cx="-18" cy="1.500" r="3"/><circle cx="22" cy="1.500" r="3"/></g>'+ln('M-28-8l11-2M28-8l-11-2',K,2.2)+'<ellipse cx="0" cy="21" rx="4.500" ry="4" fill="#C5405C"/><path d="M5 23q4 7 0 9q-4-2 0-9z" fill="#A9DDF5"/>';
+ return s+two(20,7,7,9,K)+'<g fill="#fff"><circle cx="-17.500" cy="3.500" r="3"/><circle cx="22.500" cy="3.500" r="3"/><circle cx="-22" cy="11" r="1.500"/><circle cx="18" cy="11" r="1.500"/></g>'+ln('M-6 18q3 5 6 0q3 5 6 0',K,2)}
+function body(k,m){var F=face(m),low=(m==='sad'||m==='hungry');
+ if(k==='rabbit'){var a=low?34:8;return two(19,-46,12,29,'#fff',a)+two(19,-44,6,20,'#FFB9CD',a)+el(0,44,27,21,'#fff')+two(13,62,11,6,'#FFF3F6')+el(0,2,47,39,'#fff')+F+el(0,14,3.5,2.5,'#FF8FA9')+'<path d="M0 46c-4-7-14-3-9 4l9 8l9-8c5-7-5-11-9-4z" fill="#FF7F9F"/>'}
+ if(k==='cat')return ln('M24 52q32 4 27-'+(low?2:24),'#FFC46B',11)+'<path d="M-43-8l2-39q2-5 7-1l25 18zM43-8l-2-39q-2-5-7-1l-25 18z" fill="#FFC46B"/><path d="M-36-20v-17l14 11zM36-20v-17l-14 11z" fill="#FFA7A0"/>'+el(0,44,27,21,'#FFC46B')+el(0,48,16,14,'#FFF6E2')+two(13,62,11,6,'#FFF6E2')+el(0,2,47,39,'#FFC46B')+el(0,20,19,13,'#FFF6E2')+ln('M0-35v12M-12-33l2 10M12-33l-2 10','#E9983A',5)+F+'<path d="M-3.500 12h7l-3.500 4z" fill="#F0787E"/>';
+ if(k==='dog')return el(0,44,27,21,'#FFF8EE')+two(13,62,11,6,'#F3DDC1')+el(0,2,47,39,'#FFF8EE')+'<path d="M8-36q36 1 39 36q-9 18-26 18q-17-10-13-54z" fill="#E4B27E"/>'+two(45,low?8:0,13,27,'#C98F5B',low?-4:-14)+F+el(0,13,5.5,4,'#3B2A26')+ln('M-20 37q20 10 40 0','#4C9BE0',6)+'<circle cx="0" cy="46" r="5" fill="#FFD250"/>';
+ if(k==='dino')return '<path d="M-28-30l4-17l12 11l12-16l12 16l12-11l4 17z" fill="#FFB65C" stroke="#FFB65C" stroke-width="5" stroke-linejoin="round"/><path d="M18 54q30 8 38-14q-14 2-26-6z" fill="#7FD08C"/>'+el(0,44,28,21,'#7FD08C')+el(0,48,17,15,'#F2FBD8')+two(14,62,11,6,'#66BD75')+el(0,2,48,39,'#7FD08C')+'<g fill="#A5E3AE"><circle cx="-30" cy="-17" r="4"/><circle cx="-22" cy="-24" r="3"/><circle cx="31" cy="-16" r="4"/></g>'+F+two(3,11,1.3,1.3,'#3F8A4D');
+ if(k==='penguin')return '<path d="M-4-36q-8-14 3-15q-1 6 7 5q-2 9-6 11z" fill="#5B6FA8"/>'+two(29,43,8,16,'#5B6FA8',low?-12:-32)+el(0,44,28,22,'#5B6FA8')+el(0,47,19,18,'#fff')+two(12,64,11,5,'#FFB347')+el(0,2,47,39,'#5B6FA8')+'<path d="M0-10q-15-19-32-6q-14 12-4 32q12 21 36 21t36-21q10-20-4-32q-17-13-32 6z" fill="#fff"/>'+F+'<path d="M-6 13q6-5 12 0q-6 6-12 0z" fill="#FFB347"/>'+ln('M-24 38q24 11 48 0M15 43l3 14','#FF7F8E',8);
+ return two(34,-27,15,15,'#B98058')+two(34,-27,8,8,'#FFCBB0')+el(0,44,28,21,'#B98058')+two(14,62,11,6,'#FFE9D2')+el(0,2,48,39,'#B98058')+el(0,20,17,13,'#FFE9D2')+F+el(0,12,5,3.5,'#3B2A26')+'<path d="M-13 42h26l-2 18q-11 5-22 0z" fill="#FFC93C"/><rect x="-15" y="38" width="30" height="7" rx="3.500" fill="#fff"/>'+two(17,51,7,6,'#A66E48')}
+function deco(a,st){var s='';if(a.indexOf('r')>=0)s+='<g transform="translate(29 -26)"><path d="M0 0l-17-11v22zM0 0l17-11v22z" fill="#FF5F8A"/><circle r="5.500" fill="#FFC2D3"/></g>';
+ if(a.indexOf('h')>=0)s+='<path d="M-23-32q23-50 46 0z" fill="#5AA9E6"/>'+el(0,-32,31,6.5,'#3D86C6')+'<circle cx="0" cy="-58" r="6.500" fill="#FFD250"/>';
+ else if(st===2)s+='<path d="M-22-31l-5-27l15 12l12-18l12 18l15-12l-5 27z" fill="#FFCB3D" stroke="#EBA91F" stroke-width="2" stroke-linejoin="round"/>';return s}
+function stage(t){return t>=500?2:t>=150?1:0}
+function egg(){return el(0,14,40,50,'#FFFDF7')+'<circle cx="-15" cy="-4" r="8" fill="#FFB9CD"/><circle cx="18" cy="8" r="10" fill="#FFD98A"/><circle cx="-12" cy="34" r="9" fill="#A9DDF5"/>'+ln('M-8-22l7 8l8-8l7 8','#D9A9A0',3)}
+function scene(d){var st=stage(d.total),k=[1.2,1.4,1.5][st],m=d.mood,n=m==='joy'?3:m==='ok'?2:0,bowl='';
+ for(var i=0;i<n;i++)bowl+=el(294+i*14,232-(i%2)*7,10,8,['#FF9F45','#FFC93C','#FF7F6B'][i]);
+ return '<svg id="scene" viewBox="0 0 380 290" role="button" tabindex="0" aria-label="펫 누르기"><rect width="380" height="290" fill="'+P[d.pet][1]+'"/>'+el(60,60,30,13,'#fff')+el(84,52,22,13,'#fff')+el(310,44,28,12,'#fff')+el(190,262,220,46,'#BFE6B8')+
+ '<g class="ht" fill="#FF6F93"><path d="M92 92c-7-13-26-5-17 8l17 15l17-15c9-13-10-21-17-8z"/><path d="M290 92c-6-11-22-4-14 7l14 13l14-13c8-11-8-18-14-7z"/></g>'+
+ '<g transform="translate(180 '+(252-68*k)+') scale('+k+')"><g class="bd">'+(d.total?body(d.pet,m)+deco(d.acc||'',st):egg())+'</g></g>'+
+ bowl+'<path d="M274 236h70l-9 26h-52z" fill="#E4577F"/>'+el(309,236,35,6,n?'#F7A2BB':'#B93C61')+
+ (m==='rest'?'<g fill="#7d86c9" font-weight="700" font-family="sans-serif"><text x="262" y="110" font-size="26">z</text><text x="282" y="86" font-size="34">Z</text></g>':'')+'</svg>'}
+var SAY={joy:'배불러! 힘이 펄펄 나!',ok:'냠냠, 잘 먹었어. 이번 주엔 더 먹고 싶어!',hungry:'배고파… 이번 주에 과제하면 밥이 생겨!',sad:'심심했어… 이번 주에는 나랑 같이 하자!',rest:'푹 쉬었어! 이번 주부터 다시 같이 하자.','new':'안녕! 만나서 반가워. 과제하면 내가 쑥쑥 자라!'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function call(fn,a){return fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(j){if(!j||j.err||!j.res||!j.res.ok)throw new Error(j&&j.res&&j.res.msg||'');return j.res})}
+function keep(d){try{localStorage.setItem(LK,JSON.stringify(d))}catch(e){}}
+function dots(v){if(v==null||v==='')return '<span class="m">이번엔 빼고 계산했어요</span>';var s='';for(var i=0;i<5;i++)s+=i<v?'●':'<s>●</s>';return '<span class="d" aria-label="다섯 개 중 '+v+'개">'+s+'</span>'}
+function pick(){sel=D.pet||'';var h='<div class="card"><p class="say">'+esc(D.n)+(D.pet?', 어떤 펫으로 바꿀까?':', 같이 자랄 펫을 골라 줘!')+'</p><div class="g">';
+ for(var k in P)h+='<button class="p'+(k===sel?' on':'')+'" data-k="'+k+'" aria-pressed="'+(k===sel)+'" style="background:'+P[k][1]+'"><svg viewBox="-75 -82 150 155">'+body(k,'joy')+'</svg>'+P[k][0]+'</button>';
+ h+='</div><p style="margin:14px 0 6px"><label for="nm"><b>펫 이름</b> <span class="m">(6글자까지)</span></label></p><input id="nm" maxlength="6" value="'+esc(D.nm||'')+'" placeholder="펫을 고르면 이름이 나와요"><p id="er" aria-live="polite" style="color:#c62828;margin:6px 0 0"></p><button class="b" id="go">이 펫이랑 놀래!</button>'+(D.pet?'<button class="b w" id="no">그냥 돌아가기</button>':'')+'</div>';M.innerHTML=h;
+ var N=document.getElementById('nm'),auto=!D.nm;N.oninput=function(){auto=false};
+ [].forEach.call(document.querySelectorAll('.p'),function(b){b.onclick=function(){sel=b.dataset.k;[].forEach.call(document.querySelectorAll('.p'),function(x){x.className='p'+(x===b?' on':'');x.setAttribute('aria-pressed',x===b)});if(auto)N.value=P[sel][2];document.getElementById('er').textContent=''}});
+ document.getElementById('go').onclick=function(){if(!sel){document.getElementById('er').textContent='먼저 펫을 하나 골라 주세요.';return}var t=this;t.disabled=true;t.textContent='저장하고 있어요…';call('petSet',[CODE,sel,N.value||P[sel][2],D.acc||'']).then(function(r){D=r;keep(D);home();tap();scrollTo(0,0)}).catch(function(e){t.disabled=false;t.textContent='이 펫이랑 놀래!';document.getElementById('er').textContent=e.message||'저장이 안 됐어요. 다시 눌러 주세요.'})};
+ if(D.pet)document.getElementById('no').onclick=home}
+function tap(){[['.bd','hop'],['.ht','fly']].forEach(function(x){var e=document.querySelector('#scene '+x[0]);if(!e)return;e.classList.remove(x[1]);e.getBoundingClientRect();e.classList.add(x[1])})}
+var tm=0;
+function acc(c){var a=D.acc||'';D.acc=a.indexOf(c)>=0?a.replace(c,''):a+c;keep(D);home();tap();clearTimeout(tm);tm=setTimeout(function(){call('petSet',[CODE,D.pet,D.nm,D.acc]).catch(function(){})},1200)}
+function home(){if(!D.pet)return pick();var st=stage(D.total),nx=[150,500,0][st],lo=[0,150,0][st],pc=nx?Math.max(4,Math.round((D.total-lo)*100/(nx-lo))):100,A=D.acc||'';
+ M.innerHTML='<div class="card" style="padding:8px"><p class="say" style="font-size:22px;margin:4px 0 6px">'+esc(D.nm)+' <span class="m">'+(D.total?['아기','어린이','왕관'][st]+' '+P[D.pet][0]:P[D.pet][0]+' 알')+'</span></p>'+scene(D)+'<p class="say" style="margin-top:10px">“'+(D.total?(SAY[D.mood]||SAY['new']):'나 아직 알이야! 과제하면 내가 태어나!')+'”</p></div>'+
+ '<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>모은 포인트 '+D.total+'</b><span class="m">'+(nx?(nx-D.total)+' 더 모으면 '+['어린이','왕관'][st]+'!':'다 자랐어요!')+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'+
+ '<div class="card"><b>지난주 밥 '+(D.per?'('+esc(D.per)+')':'')+'</b>'+(D.mood==='rest'?'<p class="m" style="margin:6px 0 0">지난주는 쉬는 주였어요. 포인트는 그대로 있어요.</p>':D.mood==='new'?'<p class="m" style="margin:6px 0 0">아직 지난주 기록이 없어요. 과제를 시작하면 다음 주 화요일에 첫 밥이 와요.</p>':'<div class="r"><span>내 과제를 했나요</span>'+dots(D.hw)+'</div><div class="r"><span>점수가 올랐나요</span>'+dots(D.sc)+'</div><div class="r"><span>학습 시간대에 했나요</span>'+dots(D.tm)+'</div><div class="r"><b>지난주에 받은 포인트</b><b>+'+D.last+'</b></div>')+'<p class="m" style="margin:8px 0 0">포인트는 매주 화요일 저녁에 지난주 기록으로 한 번 들어와요. 모은 포인트는 줄지 않아요. 과제 양해한 날은 빼고, 내 과제 양에 맞춰 계산해요.</p></div>'+
+ '<div class="card"><b>꾸미기</b><div class="g"><button class="b w'+(A.indexOf('h')>=0?' on':'')+'" id="bh" aria-pressed="'+(A.indexOf('h')>=0)+'">모자</button><button class="b w'+(A.indexOf('r')>=0?' on':'')+'" id="br" aria-pressed="'+(A.indexOf('r')>=0)+'">리본</button></div><button class="b w" id="ch">펫·이름 바꾸기</button></div>';
+ var S=document.getElementById('scene');S.onclick=tap;S.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
+ document.getElementById('bh').onclick=function(){acc('h')};document.getElementById('br').onclick=function(){acc('r')};document.getElementById('ch').onclick=function(){pick();scrollTo(0,0)}}
+try{D=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
+if(D&&D.pet)home();
+call('petGet',[CODE]).then(function(r){var had=D&&D.pet,same=had&&JSON.stringify(D)===JSON.stringify(r);D=r;keep(D);if(!same)home()}).catch(function(e){if(!(D&&D.pet))M.innerHTML='<div class="card"><p class="say">'+esc(e.message||'지금 펫을 부르지 못했어요. 잠시 뒤에 다시 열어 주세요.')+'</p></div>'});
+</script></body></html>
