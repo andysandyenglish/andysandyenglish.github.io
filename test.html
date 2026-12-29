@@ -79,7 +79,7 @@ function idHome(){
   g.onclick=f;u.onkeydown=function(e){if(e.key==='Enter')f();};
 }
 function list(r){
-  M=r;S.name=r.name;clearInterval(S.poll);
+  M=r;S.name=r.name;clearInterval(S.poll);(function(){var nf=document.getElementById('nf');if(nf)nf.style.bottom='';})();
   document.getElementById('ttl').textContent='✏️ '+r.name+'의 '+(FL==='listen'?'듣기 정답 넣기 (자동 채점)':FL==='gram'?'문법 정답 넣기 (자동 채점)':'자동 채점 정답지');document.getElementById('sub').textContent='';
   var T=r.tests||[];
   if(!T.length){app.innerHTML='<div class="box"><p class="big">지금 볼 테스트가 없어요</p><p class="muted">선생님이 테스트를 열면 여기에 나와요.</p>'+(S.tab?'<button class="btn line" onclick="logoutTab()">로그아웃</button>':'<button class="btn line" onclick="location.reload()">새로고침</button>')+'</div>';return;}
@@ -134,7 +134,7 @@ function test(){
     h+='</div>';
   }
   var dr=isDr(q);
-  app.innerHTML=(dr?'<div class="box" style="background:#fff8e1;border:2px solid #f5c542;line-height:1.7"><b>💾 이어 쓰기가 돼요</b><br>오늘 한 데까지만 답을 써도 돼요. 쓴 답은 저절로 저장돼요.<br>① 오늘은 [저장하고 나가기] → ② 다음 날 다시 열어 이어서 쓰기 → ③ 다 쓴 뒤 [제출하기]를 누르면 채점돼요.</div>':'')+h+'<div class="bar"'+(dr?' style="flex-wrap:wrap"':'')+'><span class="muted" id="cnt"></span>'+(dr?'<span class="muted" id="drs" style="flex:1;text-align:right;font-size:14px"></span><button class="btn line" id="sv" style="width:auto;margin:0">💾 저장하고 나가기</button>':'')+'<button class="btn" id="sb"'+(dr?' style="width:auto;margin:0"':'')+'>제출하기</button></div>';
+  app.innerHTML=(dr?'<div class="box" style="background:#fff8e1;border:2px solid #f5c542;line-height:1.7"><b>💾 이어 쓰기가 돼요</b><br>오늘 한 데까지만 답을 써도 돼요. 쓴 답은 저절로 저장돼요.<br>① 오늘은 [저장하고 나가기] → ② 다음 날 다시 열어 이어서 쓰기 → ③ 다 쓴 뒤 [제출하기]를 누르면 채점돼요.</div>':'')+h+(dr?'<div class="bar" style="flex-wrap:wrap;gap:8px"><span class="muted" id="cnt"></span><span class="muted" id="drs" style="flex:1;text-align:right;font-size:14px"></span><div style="flex-basis:100%;display:flex;gap:8px"><button class="btn line" id="sv" style="flex:1;margin:0;padding:12px 6px;font-size:17px">💾 저장하고 나가기</button><button class="btn" id="sb" style="flex:1;margin:0;padding:12px 6px;font-size:17px">제출하기</button></div></div>':'<div class="bar"><span class="muted" id="cnt"></span><button class="btn" id="sb">제출하기</button></div>');
   if(dr)document.getElementById('sv').onclick=function(){var b=this;b.disabled=true;b.textContent='저장하는 중…';drSave(true,function(ok){drExit(ok);});};
   [].forEach.call(app.querySelectorAll('.op.mo'),function(el){el.onclick=function(){var i=+el.getAttribute('data-i');el.classList.toggle('on');var a=[].filter.call(document.querySelectorAll('.op.mo[data-i="'+i+'"]'),function(x){return x.classList.contains('on');}).map(function(x){return +x.getAttribute('data-v');}).sort(function(a,b){return a-b;});set(i,a.join(','));};});
   [].forEach.call(app.querySelectorAll('input.tp'),function(el){el.oninput=function(){var i=+el.getAttribute('data-i'),a=[].map.call(document.querySelectorAll('input.tp[data-i="'+i+'"]'),function(x){return x.value.trim();});set(i,a.some(function(x){return x!=='';})?a.map(function(x,j){return '('+(j+1)+') '+x;}).join(' '):'');};});
@@ -145,10 +145,12 @@ function test(){
     document.getElementById('y').onclick=function(){modal();submit();};};
   cnt();clock();
   if(dr){if(!S.noPull)drPull();S.noPull=false;}
+  nfUp();
 }
 /* ───── 💾 이어 쓰기 (12/29 원장): 책 정답 칸(문법 문풀·듣기·독해)은 쓰던 답을 성장노트에 저장 → 다음 날·다른 기기에서 이어 쓰기 ───── */
 function isDr(q){return !!q&&!q.done&&(!!q.rd||/문풀 과제 자동 채점/.test(q.name||''));}
 function drN(q){if(!isDr(q))return 0;var a=store('qz_'+q.id+'_'+q.sd+'_'+S.name)||[],c=a.filter(function(x){return String(x==null?'':x).trim()!=='';}).length;return Math.max(c,+q.dr||0);}
+function nfUp(){var nf=document.getElementById('nf'),b=app.querySelector('.bar');if(nf)nf.style.bottom=b?(b.offsetHeight+10)+'px':'';}
 function drMsg(t){var e=document.getElementById('drs');if(e)e.textContent=t;}
 function drHm(){var d=new Date();return d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
 function drSave(now,cb){
@@ -198,6 +200,7 @@ function submit(){
 }
 function result(){api('quizCheck',[S.q.id,S.name]).then(show).catch(function(){err();});}
 function show(r){
+  (function(){var nf=document.getElementById('nf');if(nf)nf.style.bottom='';})();
   if(!r||!r.ok){app.innerHTML='<div class="box"><p class="big">'+esc(r&&r.msg||'결과를 못 불러왔어요')+'</p></div>';return;}
   var h='<div class="box" style="text-align:center"><p class="muted">'+esc(S.name)+'의 점수</p><div class="score">'+r.score+'점</div><p class="muted">'+r.n+'문제 중 '+r.right+'개 맞음</p>'+
     (r.pass?'<p class="pass">🎉 통과! 90점 넘었어요</p>':'<p class="fail">90점까지 조금 남았어요 💪</p>'+(r.home?'<p class="muted">다음 수업까지 집에서 <b>'+esc(r.home)+'</b>를 매일 봐요.<br>90점이 넘으면 남은 날은 안 해도 돼요.</p>':''))+'</div>';
